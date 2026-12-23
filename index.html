@@ -181,28 +181,23 @@
             </div>
         </section>
 
-        <!-- ================= VIEW 3: STAFF LOGIN (MULTI-STAFF) ================= -->
+        <!-- ================= VIEW 3: STAFF LOGIN (NO HINTS) ================= -->
         <section id="staffLoginView" class="hidden w-full flex-1 flex items-center justify-center animate-fade-in">
             <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 text-center">
                 <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                    <i data-lucide="users" class="w-8 h-8"></i>
+                    <i data-lucide="lock" class="w-8 h-8"></i>
                 </div>
                 <h2 class="text-2xl font-bold text-slate-800">เข้าสู่ระบบสตาฟ</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-6">รองรับสตาฟใช้งานพร้อมกันหลายคน (ใส่ PIN ของตัวเอง)</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-6">กรุณากรอกรหัส PIN เพื่อเข้าใช้งาน</p>
 
                 <form onsubmit="handleStaffLogin(event)" class="space-y-4">
-                    <input type="password" id="staffPasswordInput" inputmode="numeric" required placeholder="กรอกรหัส PIN 4 หลัก"
+                    <input type="password" id="staffPasswordInput" inputmode="numeric" required placeholder="••••"
                         class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-center text-2xl tracking-[0.5em] font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
                     <button type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition-all active:scale-95">
                         เข้าสู่ระบบ
                     </button>
                 </form>
 
-                <div class="mt-5 p-3.5 bg-slate-50 rounded-xl text-xs text-slate-500 text-left">
-                    <p class="font-semibold text-slate-700 mb-1">รหัส PIN สำหรับทดสอบ (แก้ได้ในโค้ด):</p>
-                    <p>• สตาฟ 1 (บาส): <b>1111</b> &nbsp;|&nbsp; • สตาฟ 2: <b>2222</b></p>
-                    <p>• สตาฟ 3: <b>3333</b> &nbsp;|&nbsp; • สตาฟ 4: <b>4444</b></p>
-                </div>
                 <button onclick="backToForm()" class="mt-5 text-sm text-slate-400 hover:text-slate-600">กลับหน้าลงทะเบียน</button>
             </div>
         </section>
@@ -297,10 +292,16 @@
                             </div>
                         </div>
 
-                        <button id="startDrawBtn" onclick="startLuckyDraw()" class="w-full py-4 sm:py-5 bg-gradient-to-r from-brand-600 to-rose-500 text-white font-bold text-lg rounded-2xl shadow-lg shadow-brand-500/30 active:scale-95 flex items-center justify-center gap-2">
-                            <i data-lucide="dices" class="w-6 h-6"></i>
-                            <span>สุ่มของขวัญ!</span>
-                        </button>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button id="startDrawBtn" onclick="startLuckyDraw()" class="flex-1 py-4 sm:py-5 bg-gradient-to-r from-brand-600 to-rose-500 text-white font-bold text-lg rounded-2xl shadow-lg shadow-brand-500/30 active:scale-95 flex items-center justify-center gap-2">
+                                <i data-lucide="dices" class="w-6 h-6"></i>
+                                <span>สุ่มของขวัญ!</span>
+                            </button>
+                            <button onclick="resetLuckyDraw()" class="py-4 px-5 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200 text-slate-600 font-semibold text-sm rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>รีเซ็ตการสุ่ม</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="lg:col-span-5 text-left bg-slate-50 p-4 sm:p-5 rounded-3xl border border-slate-100">
@@ -397,7 +398,7 @@
                     time_str: '19:15 น.',
                     verified: true,
                     lucky_number: '001',
-                    verified_by: 'สตาฟ',
+                    verified_by: 'สตาฟบาส',
                     is_drawn: false
                 }];
                 saveToLocal();
@@ -605,7 +606,7 @@
         }
 
         // ============================================================
-        // 8. กล้องสแกน QR Code จริง + ระบบออกเลขสุ่ม
+        // 8. กล้องสแกน QR Code จริง + ระบบออกเลขสุ่ม + ลบรายชื่อ
         // ============================================================
         function toggleQrScanner() {
             if (isScannerRunning) stopQrScanner();
@@ -679,6 +680,24 @@
             showToast(`ยืนยัน ${reg.name} แล้ว! ได้เลข #${luckyNum}`, 'success');
         }
 
+        async function deleteRegistration(regId, name) {
+            if (!confirm(`ต้องการลบรายชื่อ "${name}" (${regId}) ใช่หรือไม่?\n(ข้อมูลจะถูกลบออกจากระบบทันที)`)) return;
+
+            if (useSupabase) {
+                const { error } = await supabaseClient
+                    .from('gift_registrations')
+                    .delete()
+                    .eq('id', regId);
+                if (error) return showToast('ลบไม่สำเร็จ: ' + error.message);
+                await loadFromSupabase();
+            } else {
+                registrations = registrations.filter(r => r.id !== regId);
+                saveToLocal();
+                renderStaffDashboard();
+            }
+            showToast(`ลบรายชื่อ "${name}" เรียบร้อยแล้ว`, 'success');
+        }
+
         function switchStaffTab(tab) {
             const isList = tab === 'list';
             document.getElementById('staffTabList').classList.toggle('hidden', !isList);
@@ -706,7 +725,9 @@
                 return;
             }
 
-            box.innerHTML = filtered.map(r => `
+            box.innerHTML = filtered.map(r => {
+                const safeName = r.name.replace(/'/g, "\\'");
+                return `
                 <div class="p-3 rounded-2xl border ${r.verified ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-slate-200'} flex items-center gap-3">
                     <img src="${r.photo}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0">
                     <div class="min-w-0 flex-1">
@@ -719,16 +740,22 @@
                             ? `<div class="text-[11px] font-bold text-emerald-600">เลขสุ่ม #${r.lucky_number} <span class="font-normal text-slate-400">(${r.verified_by || 'สตาฟ'})</span></div>`
                             : `<div class="text-[11px] text-amber-600">รอสแกนรับของ</div>`}
                     </div>
-                    ${r.verified
-                        ? `<span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-bold">✓</span>`
-                        : `<button onclick="verifyRegistration('${r.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold">รับของ</button>`}
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${r.verified
+                            ? `<span class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-bold">✓</span>`
+                            : `<button onclick="verifyRegistration('${r.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition-all">รับของ</button>`}
+                        <button onclick="deleteRegistration('${r.id}', '${safeName}')" title="ลบรายชื่อนี้" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white transition-all active:scale-95">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
-            `).join('');
+            `}).join('');
+            lucide.createIcons();
             updateDrawPool();
         }
 
         // ============================================================
-        // 9. ระบบสุ่มของขวัญ
+        // 9. ระบบสุ่มของขวัญ & รีเซ็ตการสุ่ม
         // ============================================================
         let isDrawing = false;
         function updateDrawPool() {
@@ -775,6 +802,29 @@
                     isDrawing = false;
                 }
             }, 75);
+        }
+
+        async function resetLuckyDraw() {
+            const drawnItems = registrations.filter(r => r.is_drawn);
+            if (drawnItems.length === 0) return showToast('ยังไม่มีรายการที่สุ่มไปแล้วให้รีเซ็ตครับ');
+            if (!confirm('ต้องการรีเซ็ตการสุ่มทั้งหมดใช่หรือไม่?\nของขวัญทุกชิ้นที่จับไปแล้วจะกลับมาให้สุ่มใหม่ได้ทั้งหมด')) return;
+
+            if (useSupabase) {
+                const { error } = await supabaseClient
+                    .from('gift_registrations')
+                    .update({ is_drawn: false })
+                    .eq('is_drawn', true);
+                if (error) return showToast('รีเซ็ตไม่สำเร็จ: ' + error.message);
+                await loadFromSupabase();
+            } else {
+                registrations.forEach(r => r.is_drawn = false);
+                saveToLocal();
+            }
+
+            document.getElementById('drawNumberDisplay').textContent = '---';
+            document.getElementById('drawWinnerInfo').innerHTML = '<p class="text-sm sm:text-base text-slate-400">กดปุ่มด้านล่างเพื่อเริ่มสุ่ม</p>';
+            updateDrawPool();
+            showToast('รีเซ็ตการสุ่มเรียบร้อยแล้ว พร้อมสุ่มใหม่!', 'success');
         }
     </script>
 </body>
