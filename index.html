@@ -34,19 +34,12 @@
         .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
         #qrcode img, #qrcode canvas { margin: 0 auto; border-radius: 12px; }
         #reader { border-radius: 16px; overflow: hidden; border: none !important; }
-        /* Projector Mode Fullscreen */
         .projector-active {
-            position: fixed !important;
-            inset: 0 !important;
-            z-index: 60 !important;
-            background: #0f172a !important;
-            padding: 2rem !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: center !important;
-            align-items: center !important;
-            border-radius: 0 !important;
-            overflow-y: auto !important;
+            position: fixed !important; inset: 0 !important; z-index: 60 !important;
+            background: #0f172a !important; padding: 2rem !important;
+            display: flex !important; flex-direction: column !important;
+            justify-content: center !important; align-items: center !important;
+            border-radius: 0 !important; overflow-y: auto !important;
         }
     </style>
 </head>
@@ -59,7 +52,6 @@
                 <span id="dbStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <span id="dbStatusText">Gift Exchange 2027</span>
             </div>
-            <!-- My Last Ticket Button (Shown if user has registered before) -->
             <button id="myTicketNavBtn" onclick="openMyLastTicket()" class="hidden items-center gap-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
                 <i data-lucide="ticket" class="w-4 h-4"></i>
                 <span>ดูตั๋วของฉัน</span>
@@ -160,11 +152,9 @@
                             <div id="qrcode"></div>
                         </div>
                         <p class="text-sm text-slate-400 mb-3">รหัสอ้างอิง: <span id="ticketRefId" class="font-bold text-slate-800">-</span></p>
-
                         <button onclick="downloadQrCode()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all active:scale-95">
                             <i data-lucide="download" class="w-4 h-4"></i> บันทึกรูป QR Code
                         </button>
-
                         <div class="mt-3">
                             <div id="statusBadge" class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium">
                                 <i data-lucide="clock" class="w-4 h-4"></i>
@@ -202,7 +192,7 @@
             </div>
         </section>
 
-        <!-- ================= VIEW 3: STAFF LOGIN (NO HINTS) ================= -->
+        <!-- ================= VIEW 3: STAFF LOGIN ================= -->
         <section id="staffLoginView" class="hidden w-full flex-1 flex items-center justify-center animate-fade-in">
             <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 text-center">
                 <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
@@ -249,16 +239,18 @@
                 <!-- Tabs -->
                 <div class="flex border-b border-slate-200 bg-slate-50 p-2 gap-2">
                     <button id="tabListBtn" onclick="switchStaffTab('list')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-800 shadow-sm flex items-center justify-center gap-2">
-                        <i data-lucide="scan-line" class="w-4 h-4"></i> สแกน & รายชื่อ
+                        <i data-lucide="scan-line" class="w-4 h-4"></i> <span class="hidden sm:inline">สแกน &</span> รายชื่อ
                     </button>
                     <button id="tabDrawBtn" onclick="switchStaffTab('draw')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 flex items-center justify-center gap-2">
-                        <i data-lucide="dices" class="w-4 h-4"></i> ระบบสุ่มของขวัญ
+                        <i data-lucide="dices" class="w-4 h-4"></i> สุ่มของขวัญ
+                    </button>
+                    <button id="tabStaffBtn" onclick="switchStaffTab('staff')" class="hidden flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 items-center justify-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4"></i> จัดการสตาฟ
                     </button>
                 </div>
 
                 <!-- TAB 1: SCAN & LIST -->
                 <div id="staffTabList" class="p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Left Column: Scanner + Stats -->
                     <div class="lg:col-span-5 space-y-4">
                         <div class="p-4 bg-brand-50 border border-brand-100 rounded-2xl">
                             <div class="flex items-center justify-between mb-2.5">
@@ -269,13 +261,10 @@
                                     เปิดกล้องสแกน
                                 </button>
                             </div>
-
-                            <!-- Continuous Scan Toggle -->
                             <label class="flex items-center gap-2 text-xs text-slate-600 mb-3 cursor-pointer select-none">
                                 <input type="checkbox" id="continuousScanToggle" checked class="w-4 h-4 accent-brand-600 rounded">
-                                <span>โหมดสแกนต่อเนื่อง + เสียงติ๊ง (เคลียร์คิวไว)</span>
+                                <span>โหมดสแกนต่อเนื่อง + เสียงติ๊ง</span>
                             </label>
-
                             <div id="reader" class="hidden mb-3 bg-black"></div>
                             <div class="flex gap-2">
                                 <input type="text" id="scanCodeInput" placeholder="หรือพิมพ์รหัส เช่น REG-001"
@@ -300,12 +289,18 @@
                         </div>
                     </div>
 
-                    <!-- Right Column: Search + List -->
                     <div class="lg:col-span-7 flex flex-col">
-                        <div class="relative mb-3">
-                            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
-                            <input type="text" id="searchInput" oninput="renderStaffDashboard()" placeholder="ค้นหาชื่อ / ชั้นปี / รหัส..."
-                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none">
+                        <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
+                                <input type="text" id="searchInput" oninput="renderStaffDashboard()" placeholder="ค้นหาชื่อ / ชั้นปี / รหัส..."
+                                    class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none">
+                            </div>
+                            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
+                                <button onclick="setStatusFilter('all')" id="filterAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm">ทั้งหมด</button>
+                                <button onclick="setStatusFilter('verified')" id="filterVerifiedBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500">รับแล้ว</button>
+                                <button onclick="setStatusFilter('pending')" id="filterPendingBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500">รอสแกน</button>
+                            </div>
                         </div>
 
                         <div id="staffListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
@@ -314,13 +309,22 @@
 
                 <!-- TAB 2: LUCKY DRAW -->
                 <div id="staffTabDraw" class="hidden p-4 sm:p-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <!-- Main Draw Box (Can expand to Projector Mode) -->
                     <div id="drawStageBox" class="lg:col-span-7 text-center w-full transition-all">
                         <div class="w-full max-w-2xl mx-auto">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-600 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
-                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                                    <span id="drawPoolCount">พร้อมสุ่ม 0 ชิ้น</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-600 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                        <span id="drawPoolCount">พร้อมสุ่ม 0 ชิ้น</span>
+                                    </div>
+                                    <select id="drawYearFilter" onchange="updateDrawPool()" class="bg-white border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium text-slate-700 focus:outline-none">
+                                        <option value="all">ทุกชั้นปี</option>
+                                        <option value="ปี 1">เฉพาะ ปี 1</option>
+                                        <option value="ปี 2">เฉพาะ ปี 2</option>
+                                        <option value="ปี 3">เฉพาะ ปี 3</option>
+                                        <option value="ปี 4">เฉพาะ ปี 4</option>
+                                        <option value="อาจารย์ / ศิษย์เก่า">เฉพาะ อาจารย์/ศิษย์เก่า</option>
+                                    </select>
                                 </div>
                                 <button onclick="toggleProjectorMode()" id="projectorBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-full text-xs font-semibold transition-all active:scale-95">
                                     <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
@@ -332,7 +336,6 @@
                                 <p class="text-sm sm:text-base text-slate-400 uppercase tracking-widest mb-2">ได้ของขวัญหมายเลข</p>
                                 <div id="drawNumberDisplay" class="text-7xl sm:text-8xl lg:text-9xl font-extrabold tracking-widest text-brand-400 my-2 font-mono">---</div>
 
-                                <!-- Gift Photo Preview when Drawn -->
                                 <div id="drawGiftPhotoBox" class="hidden mt-4 mb-3 flex justify-center">
                                     <img id="drawGiftPhoto" src="" alt="รูปของขวัญ" class="w-44 h-44 sm:w-56 sm:h-56 object-cover rounded-2xl border-4 border-white/20 shadow-xl bg-white">
                                 </div>
@@ -355,7 +358,6 @@
                         </div>
                     </div>
 
-                    <!-- Draw History -->
                     <div id="drawHistoryPanel" class="lg:col-span-5 text-left bg-slate-50 p-4 sm:p-5 rounded-3xl border border-slate-100">
                         <p class="text-sm font-semibold text-slate-700 mb-3">ประวัติการจับของขวัญ</p>
                         <div id="drawHistoryList" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
@@ -363,9 +365,101 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- TAB 3: ADMIN STAFF MANAGEMENT -->
+                <div id="staffTabManage" class="hidden p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Add / Edit Staff Form -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                            <h3 id="staffFormTitle" class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i> เพิ่มสตาฟใหม่
+                            </h3>
+                            <form id="staffManageForm" onsubmit="handleSaveStaff(event)" class="space-y-3">
+                                <input type="hidden" id="editStaffId">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อสตาฟ</label>
+                                    <input type="text" id="staffNameInput" required placeholder="เช่น สตาฟมายด์"
+                                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">รหัส PIN (ตัวเลข)</label>
+                                        <input type="text" id="staffPinInput" required inputmode="numeric" placeholder="เช่น 5555"
+                                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-mono font-bold focus:outline-none focus:border-brand-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">สิทธิ์การใช้งาน</label>
+                                        <select id="staffRoleInput" class="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500">
+                                            <option value="staff">STAFF (สแกน/สุ่ม)</option>
+                                            <option value="admin">ADMIN (จัดการได้หมด)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 pt-1">
+                                    <button type="submit" id="saveStaffBtn" class="flex-1 py-2.5 bg-slate-900 hover:bg-brand-600 text-white text-sm font-semibold rounded-xl transition-all active:scale-95">
+                                        บันทึกสตาฟ
+                                    </button>
+                                    <button type="button" id="cancelEditStaffBtn" onclick="resetStaffForm()" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium rounded-xl">
+                                        ยกเลิก
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5">
+                            <h3 class="text-sm font-bold text-rose-700 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="alert-triangle" class="w-4 h-4"></i> โซนอันตราย (ล้างข้อมูล)
+                            </h3>
+                            <p class="text-xs text-rose-600/80 mb-3">ใช้สำหรับล้างข้อมูลทดสอบทั้งหมดก่อนเริ่มงานจริง</p>
+                            <button onclick="clearAllRegistrations()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-95">
+                                ล้างรายชื่อผู้ลงทะเบียนทั้งหมด
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Staff List -->
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-bold text-slate-800">รายชื่อสตาฟทั้งหมด</h3>
+                            <span id="staffCountBadge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 คน</span>
+                        </div>
+                        <div id="staffAccountsContainer" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
+
+    <!-- MODAL: EDIT REGISTRATION (Admin Only) -->
+    <div id="editRegModal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 animate-fade-in">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-5 h-5 text-brand-600"></i> แก้ไขข้อมูลผู้ลงทะเบียน
+            </h3>
+            <form onsubmit="handleSaveEditReg(event)" class="space-y-3">
+                <input type="hidden" id="editRegId">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อ - นามสกุล / ชื่อเล่น</label>
+                    <input type="text" id="editRegName" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">ชั้นปี</label>
+                    <select id="editRegYear" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-brand-500">
+                        <option value="ปี 1">ปี 1</option>
+                        <option value="ปี 2">ปี 2</option>
+                        <option value="ปี 3">ปี 3</option>
+                        <option value="ปี 4">ปี 4</option>
+                        <option value="อาจารย์ / ศิษย์เก่า">อาจารย์ / ศิษย์เก่า</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl">บันทึก</button>
+                    <button type="button" onclick="closeEditRegModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">ยกเลิก</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script>
         // ============================================================
@@ -374,13 +468,13 @@
         const SUPABASE_URL = 'https://healsgieqpixvphmlnki.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_QG086XZ8XKpfCtdpmAPYoQ_JfFmdyjW';
 
-        // แยกสิทธิ์สตาฟ: admin (ลบ/รีเซ็ต/CSV ได้) vs staff (สแกนและสุ่มอย่างเดียว)
-        const STAFF_ACCOUNTS = {
-            '1111': { name: 'สตาฟบาส', role: 'admin' },
-            '2222': { name: 'สตาฟคนที่ 2', role: 'staff' },
-            '3333': { name: 'สตาฟคนที่ 3', role: 'staff' },
-            '4444': { name: 'สตาฟคนที่ 4', role: 'staff' }
-        };
+        // ข้อมูลสตาฟสำรอง (ใช้กรณีที่ยังไม่ได้สร้างตาราง gift_staff ใน Supabase)
+        const DEFAULT_STAFF = [
+            { id: 'local-1', name: 'สตาฟบาส', pin: '1111', role: 'admin' },
+            { id: 'local-2', name: 'สตาฟคนที่ 2', pin: '2222', role: 'staff' },
+            { id: 'local-3', name: 'สตาฟคนที่ 3', pin: '3333', role: 'staff' },
+            { id: 'local-4', name: 'สตาฟคนที่ 4', pin: '4444', role: 'staff' }
+        ];
 
         // ============================================================
         // 2. ตัวแปรระบบ
@@ -388,31 +482,32 @@
         const useSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
         const supabaseClient = useSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        let activeStaff = null; // { name, role }
+        let staffList = [...DEFAULT_STAFF];
+        let usingDbStaff = false;
+        let activeStaff = null;
         let currentTicketId = null;
         let uploadedPhotoDataUrl = '';
         let registrations = [];
+        let statusFilter = 'all';
         let html5QrCode = null;
         let isScannerRunning = false;
         let scanCooldown = false;
         let isProjectorMode = false;
 
         // ============================================================
-        // 3. เสียงแจ้งเตือน (Beep) ด้วย Web Audio API (ไม่ต้องใช้ไฟล์เสียง)
+        // 3. เสียงแจ้งเตือน (Beep)
         // ============================================================
         function playBeep(success = true) {
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-                osc.connect(gain);
-                gain.connect(ctx.destination);
+                osc.connect(gain); gain.connect(ctx.destination);
                 osc.frequency.value = success ? 1050 : 320;
                 osc.type = success ? 'sine' : 'sawtooth';
                 gain.gain.setValueAtTime(0.15, ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (success ? 0.18 : 0.3));
-                osc.start(ctx.currentTime);
-                osc.stop(ctx.currentTime + (success ? 0.18 : 0.3));
+                osc.start(ctx.currentTime); osc.stop(ctx.currentTime + (success ? 0.18 : 0.3));
             } catch (e) {}
         }
 
@@ -427,7 +522,7 @@
             if (useSupabase) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
                 txt.textContent = 'Online • Realtime';
-                await loadFromSupabase();
+                await Promise.all([loadFromSupabase(), loadStaffFromSupabase()]);
                 subscribeRealtime();
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
@@ -435,7 +530,6 @@
                 loadFromLocal();
             }
 
-            // เช็คตั๋วล่าสุดที่ค้างในเครื่อง
             const savedTicket = localStorage.getItem('my_last_ticket_id');
             if (savedTicket) {
                 currentTicketId = savedTicket;
@@ -455,25 +549,48 @@
             }
         }
 
+        async function loadStaffFromSupabase() {
+            const { data, error } = await supabaseClient
+                .from('gift_staff')
+                .select('*')
+                .order('created_at', { ascending: true });
+            if (!error && data && data.length > 0) {
+                staffList = data;
+                usingDbStaff = true;
+            } else {
+                const savedLocal = localStorage.getItem('gift_staff_local');
+                staffList = savedLocal ? JSON.parse(savedLocal) : [...DEFAULT_STAFF];
+                usingDbStaff = false;
+            }
+            if (!document.getElementById('staffTabManage').classList.contains('hidden')) {
+                renderStaffAccounts();
+            }
+        }
+
         function subscribeRealtime() {
             supabaseClient.channel('gift-channel')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'gift_registrations' }, async () => {
                     await loadFromSupabase();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'gift_staff' }, async () => {
+                    await loadStaffFromSupabase();
                 })
                 .subscribe();
         }
 
         function loadFromLocal() {
             const saved = localStorage.getItem('gift_demo_data');
-            if (saved) {
-                registrations = JSON.parse(saved);
-            } else {
-                registrations = [];
-            }
+            registrations = saved ? JSON.parse(saved) : [];
+            const savedStaff = localStorage.getItem('gift_staff_local');
+            staffList = savedStaff ? JSON.parse(savedStaff) : [...DEFAULT_STAFF];
         }
 
         function saveToLocal() {
             localStorage.setItem('gift_demo_data', JSON.stringify(registrations));
+        }
+
+        function saveStaffToLocal() {
+            localStorage.setItem('gift_staff_local', JSON.stringify(staffList));
         }
 
         function updateUIOnDataChange() {
@@ -507,7 +624,6 @@
         function previewImage(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
@@ -531,7 +647,7 @@
         }
 
         // ============================================================
-        // 7. ลงทะเบียน & E-Ticket & บันทึก QR Code
+        // 7. ลงทะเบียน & E-Ticket
         // ============================================================
         async function handleRegister(event) {
             event.preventDefault();
@@ -645,7 +761,7 @@
         }
 
         // ============================================================
-        // 8. การเปลี่ยนหน้า & ล็อกอินสตาฟ (แยกสิทธิ์ Admin vs Staff)
+        // 8. การเปลี่ยนหน้า & ล็อกอินสตาฟ
         // ============================================================
         function showView(id) {
             ['formView', 'ticketView', 'staffLoginView', 'staffView'].forEach(v => document.getElementById(v).classList.add('hidden'));
@@ -665,11 +781,17 @@
             }
         }
 
-        function handleStaffLogin(event) {
+        async function handleStaffLogin(event) {
             event.preventDefault();
             const pin = document.getElementById('staffPasswordInput').value.trim();
-            if (STAFF_ACCOUNTS[pin]) {
-                activeStaff = STAFF_ACCOUNTS[pin];
+
+            if (useSupabase && !usingDbStaff) {
+                await loadStaffFromSupabase();
+            }
+
+            const found = staffList.find(s => String(s.pin) === pin);
+            if (found) {
+                activeStaff = found;
                 const isAdmin = activeStaff.role === 'admin';
 
                 document.getElementById('staffPasswordInput').value = '';
@@ -677,13 +799,15 @@
                 document.getElementById('activeStaffRoleBadge').textContent = isAdmin ? 'ADMIN' : 'STAFF';
                 document.getElementById('topStaffBtnText').textContent = activeStaff.name;
 
-                // โชว์ปุ่ม Export CSV และ รีเซ็ตการสุ่ม เฉพาะ Admin
                 document.getElementById('exportCsvBtn').classList.toggle('hidden', !isAdmin);
                 document.getElementById('exportCsvBtn').classList.toggle('flex', isAdmin);
                 document.getElementById('resetDrawBtn').classList.toggle('hidden', !isAdmin);
                 document.getElementById('resetDrawBtn').classList.toggle('flex', isAdmin);
+                document.getElementById('tabStaffBtn').classList.toggle('hidden', !isAdmin);
+                document.getElementById('tabStaffBtn').classList.toggle('flex', isAdmin);
 
                 showToast(`ยินดีต้อนรับ ${activeStaff.name}`, 'success');
+                switchStaffTab('list');
                 renderStaffDashboard();
                 showView('staffView');
             } else {
@@ -700,7 +824,148 @@
         }
 
         // ============================================================
-        // 9. กล้องสแกน QR Code (โหมดสแกนต่อเนื่อง + เสียงติ๊ง)
+        // 9. แท็บจัดการสตาฟ (เพิ่ม / แก้ไขชื่อ / เปลี่ยน PIN / ลบ)
+        // ============================================================
+        function renderStaffAccounts() {
+            document.getElementById('staffCountBadge').textContent = `${staffList.length} คน`;
+            const box = document.getElementById('staffAccountsContainer');
+            if (staffList.length === 0) {
+                box.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">ไม่มีรายชื่อสตาฟ</p>';
+                return;
+            }
+
+            box.innerHTML = staffList.map(s => {
+                const isSelf = activeStaff && activeStaff.id === s.id;
+                const isAdminRole = s.role === 'admin';
+                const safeName = s.name.replace(/'/g, "\\'");
+                return `
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800 text-sm truncate">${s.name}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isAdminRole ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600'}">
+                                ${isAdminRole ? 'ADMIN' : 'STAFF'}
+                            </span>
+                            ${isSelf ? '<span class="text-[10px] text-emerald-600 font-semibold">(คุณ)</span>' : ''}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5 font-mono">PIN: <span class="font-bold text-slate-800">${s.pin}</span></div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="startEditStaff('${s.id}')" title="แก้ไข" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all active:scale-95">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        ${!isSelf ? `
+                        <button onclick="deleteStaffAccount('${s.id}', '${safeName}')" title="ลบสตาฟ" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white transition-all active:scale-95">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function startEditStaff(id) {
+            const s = staffList.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('editStaffId').value = s.id;
+            document.getElementById('staffNameInput').value = s.name;
+            document.getElementById('staffPinInput').value = s.pin;
+            document.getElementById('staffRoleInput').value = s.role;
+            document.getElementById('staffFormTitle').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-brand-600"></i> แก้ไขข้อมูลสตาฟ';
+            document.getElementById('saveStaffBtn').textContent = 'บันทึกการแก้ไข';
+            document.getElementById('cancelEditStaffBtn').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function resetStaffForm() {
+            document.getElementById('staffManageForm').reset();
+            document.getElementById('editStaffId').value = '';
+            document.getElementById('staffFormTitle').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i> เพิ่มสตาฟใหม่';
+            document.getElementById('saveStaffBtn').textContent = 'บันทึกสตาฟ';
+            document.getElementById('cancelEditStaffBtn').classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        async function handleSaveStaff(event) {
+            event.preventDefault();
+            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
+
+            const editId = document.getElementById('editStaffId').value;
+            const name = document.getElementById('staffNameInput').value.trim();
+            const pin = document.getElementById('staffPinInput').value.trim();
+            const role = document.getElementById('staffRoleInput').value;
+
+            if (!name || !pin) return showToast('กรุณากรอกชื่อและรหัส PIN');
+            const dup = staffList.find(s => String(s.pin) === pin && s.id !== editId);
+            if (dup) return showToast(`รหัส PIN "${pin}" ถูกใช้โดย ${dup.name} แล้ว`);
+
+            if (useSupabase && usingDbStaff) {
+                if (editId) {
+                    const { error } = await supabaseClient.from('gift_staff').update({ name, pin, role }).eq('id', editId);
+                    if (error) return showToast('แก้ไขไม่สำเร็จ: ' + error.message);
+                } else {
+                    const { error } = await supabaseClient.from('gift_staff').insert([{ name, pin, role }]);
+                    if (error) return showToast('เพิ่มไม่สำเร็จ: ' + error.message);
+                }
+                await loadStaffFromSupabase();
+            } else {
+                if (editId) {
+                    const target = staffList.find(s => s.id === editId);
+                    if (target) { target.name = name; target.pin = pin; target.role = role; }
+                } else {
+                    staffList.push({ id: 'local-' + Date.now(), name, pin, role });
+                }
+                saveStaffToLocal();
+                renderStaffAccounts();
+            }
+
+            if (activeStaff.id === editId) {
+                activeStaff.name = name;
+                activeStaff.pin = pin;
+                activeStaff.role = role;
+                document.getElementById('activeStaffName').textContent = name;
+                document.getElementById('topStaffBtnText').textContent = name;
+            }
+
+            resetStaffForm();
+            showToast(editId ? 'แก้ไขข้อมูลสตาฟเรียบร้อย' : 'เพิ่มสตาฟใหม่เรียบร้อย', 'success');
+        }
+
+        async function deleteStaffAccount(id, name) {
+            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
+            if (!confirm(`ต้องการลบสตาฟ "${name}" ใช่หรือไม่?`)) return;
+
+            if (useSupabase && usingDbStaff) {
+                const { error } = await supabaseClient.from('gift_staff').delete().eq('id', id);
+                if (error) return showToast('ลบไม่สำเร็จ: ' + error.message);
+                await loadStaffFromSupabase();
+            } else {
+                staffList = staffList.filter(s => s.id !== id);
+                saveStaffToLocal();
+                renderStaffAccounts();
+            }
+            showToast(`ลบสตาฟ "${name}" เรียบร้อย`, 'success');
+        }
+
+        async function clearAllRegistrations() {
+            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
+            if (!confirm('คำเตือน: ต้องการลบรายชื่อผู้ลงทะเบียนทั้งหมดในระบบใช่หรือไม่?\n(ไม่สามารถกู้คืนได้!)')) return;
+            if (!confirm('ยืนยันอีกครั้ง: ล้างข้อมูลทั้งหมดใช่ไหม?')) return;
+
+            if (useSupabase) {
+                const { error } = await supabaseClient.from('gift_registrations').delete().neq('id', '');
+                if (error) return showToast('ล้างข้อมูลไม่สำเร็จ: ' + error.message);
+                await loadFromSupabase();
+            } else {
+                registrations = [];
+                saveToLocal();
+                renderStaffDashboard();
+            }
+            showToast('ล้างรายชื่อทั้งหมดเรียบร้อยแล้ว', 'success');
+        }
+
+        // ============================================================
+        // 10. กล้องสแกน QR Code & จัดการรายชื่อ
         // ============================================================
         function toggleQrScanner() {
             if (isScannerRunning) stopQrScanner();
@@ -726,9 +991,8 @@
                     setTimeout(() => { scanCooldown = false; }, 1600);
                 },
                 () => {}
-            ).then(() => {
-                isScannerRunning = true;
-            }).catch(() => {
+            ).then(() => { isScannerRunning = true; })
+            .catch(() => {
                 showToast('เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้องหรือพิมพ์รหัสแทน');
                 readerEl.classList.add('hidden');
                 btn.textContent = 'เปิดกล้องสแกน';
@@ -755,37 +1019,22 @@
 
         async function verifyRegistration(regId) {
             const reg = registrations.find(r => r.id === regId);
-            if (!reg) {
-                playBeep(false);
-                return showToast(`ไม่พบรหัส ${regId}`);
-            }
-            if (reg.verified) {
-                playBeep(false);
-                return showToast(`${reg.name} รับเลขไปแล้ว (#${reg.lucky_number})`);
-            }
+            if (!reg) { playBeep(false); return showToast(`ไม่พบรหัส ${regId}`); }
+            if (reg.verified) { playBeep(false); return showToast(`${reg.name} รับเลขไปแล้ว (#${reg.lucky_number})`); }
 
             if (useSupabase) {
-                // ส่ง verified = true เพื่อให้ SQL Trigger ใน Supabase ออกเลขสุ่มที่ไม่ซ้ำกัน 100%
                 const { data, error } = await supabaseClient
                     .from('gift_registrations')
                     .update({ verified: true, verified_by: activeStaff.name })
-                    .eq('id', regId)
-                    .select()
-                    .single();
+                    .eq('id', regId).select().single();
+                if (error) { playBeep(false); return showToast('อัปเดตไม่สำเร็จ: ' + error.message); }
 
-                if (error) {
-                    playBeep(false);
-                    return showToast('อัปเดตไม่สำเร็จ: ' + error.message);
-                }
-
-                // Fallback กรณีที่ยังไม่ได้รัน SQL Trigger ให้รันเลขจากหน้าบ้านแทนชั่วคราว
                 let finalLucky = data?.lucky_number;
                 if (!finalLucky) {
                     const verifiedCount = registrations.filter(r => r.verified).length;
                     finalLucky = String(verifiedCount + 1).padStart(3, '0');
                     await supabaseClient.from('gift_registrations').update({ lucky_number: finalLucky }).eq('id', regId);
                 }
-
                 playBeep(true);
                 await loadFromSupabase();
                 showToast(`ยืนยัน ${reg.name} แล้ว! ได้เลข #${finalLucky}`, 'success');
@@ -801,9 +1050,42 @@
             }
         }
 
+        function openEditRegModal(regId) {
+            const reg = registrations.find(r => r.id === regId);
+            if (!reg) return;
+            document.getElementById('editRegId').value = reg.id;
+            document.getElementById('editRegName').value = reg.name;
+            document.getElementById('editRegYear').value = reg.year;
+            document.getElementById('editRegModal').classList.remove('hidden');
+        }
+
+        function closeEditRegModal() {
+            document.getElementById('editRegModal').classList.add('hidden');
+        }
+
+        async function handleSaveEditReg(event) {
+            event.preventDefault();
+            const id = document.getElementById('editRegId').value;
+            const name = document.getElementById('editRegName').value.trim();
+            const year = document.getElementById('editRegYear').value;
+
+            if (useSupabase) {
+                const { error } = await supabaseClient.from('gift_registrations').update({ name, year }).eq('id', id);
+                if (error) return showToast('แก้ไขไม่สำเร็จ: ' + error.message);
+                await loadFromSupabase();
+            } else {
+                const reg = registrations.find(r => r.id === id);
+                if (reg) { reg.name = name; reg.year = year; }
+                saveToLocal();
+                renderStaffDashboard();
+            }
+            closeEditRegModal();
+            showToast('แก้ไขข้อมูลเรียบร้อย', 'success');
+        }
+
         async function deleteRegistration(regId, name) {
             if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้นที่ลบรายชื่อได้');
-            if (!confirm(`ต้องการลบรายชื่อ "${name}" (${regId}) ใช่หรือไม่?\n(ข้อมูลจะถูกลบออกจากระบบทันที)`)) return;
+            if (!confirm(`ต้องการลบรายชื่อ "${name}" (${regId}) ใช่หรือไม่?`)) return;
 
             if (useSupabase) {
                 const { error } = await supabaseClient.from('gift_registrations').delete().eq('id', regId);
@@ -818,7 +1100,7 @@
         }
 
         function exportToCSV() {
-            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้นที่ส่งออกไฟล์ได้');
+            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
             const headers = ['รหัสอ้างอิง', 'ชื่อ', 'ชั้นปี', 'เวลาลงทะเบียน', 'สถานะรับของ', 'เลขสุ่ม', 'สตาฟผู้สแกน', 'สถานะการจับ'];
             const rows = registrations.map(r => [
                 r.id, `"${(r.name || '').replace(/"/g, '""')}"`, r.year, r.time_str,
@@ -829,20 +1111,42 @@
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = `gift_registrations_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
+            a.href = url; a.download = `gift_registrations_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click(); URL.revokeObjectURL(url);
             showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
         }
 
+        function setStatusFilter(filter) {
+            statusFilter = filter;
+            ['all', 'verified', 'pending'].forEach(f => {
+                const btn = document.getElementById('filter' + f.charAt(0).toUpperCase() + f.slice(1) + 'Btn');
+                btn.className = f === filter
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+            });
+            renderStaffDashboard();
+        }
+
         function switchStaffTab(tab) {
-            const isList = tab === 'list';
-            document.getElementById('staffTabList').classList.toggle('hidden', !isList);
-            document.getElementById('staffTabDraw').classList.toggle('hidden', isList);
-            document.getElementById('tabListBtn').className = `flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 ${isList ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}`;
-            document.getElementById('tabDrawBtn').className = `flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 ${!isList ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}`;
-            if (!isList) { stopQrScanner(); updateDrawPool(); }
+            const isAdmin = activeStaff && activeStaff.role === 'admin';
+            if (tab === 'staff' && !isAdmin) return;
+
+            document.getElementById('staffTabList').classList.toggle('hidden', tab !== 'list');
+            document.getElementById('staffTabDraw').classList.toggle('hidden', tab !== 'draw');
+            document.getElementById('staffTabManage').classList.toggle('hidden', tab !== 'staff');
+
+            const activeCls = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-800 shadow-sm flex items-center justify-center gap-2';
+            const idleCls = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 flex items-center justify-center gap-2';
+
+            document.getElementById('tabListBtn').className = tab === 'list' ? activeCls : idleCls;
+            document.getElementById('tabDrawBtn').className = tab === 'draw' ? activeCls : idleCls;
+            if (isAdmin) {
+                document.getElementById('tabStaffBtn').className = tab === 'staff' ? activeCls : idleCls;
+            }
+
+            if (tab !== 'list') stopQrScanner();
+            if (tab === 'draw') updateDrawPool();
+            if (tab === 'staff') renderStaffAccounts();
         }
 
         function renderStaffDashboard() {
@@ -854,9 +1158,11 @@
             document.getElementById('statPending').textContent = total - verified;
 
             const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            const filtered = registrations.filter(r =>
-                r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.year.toLowerCase().includes(q)
-            );
+            const filtered = registrations.filter(r => {
+                const matchText = r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.year.toLowerCase().includes(q);
+                const matchStatus = statusFilter === 'all' || (statusFilter === 'verified' ? r.verified : !r.verified);
+                return matchText && matchStatus;
+            });
 
             const box = document.getElementById('staffListContainer');
             if (filtered.length === 0) {
@@ -879,11 +1185,14 @@
                             ? `<div class="text-[11px] font-bold text-emerald-600">เลขสุ่ม #${r.lucky_number} <span class="font-normal text-slate-400">(${r.verified_by || 'สตาฟ'})</span></div>`
                             : `<div class="text-[11px] text-amber-600">รอสแกนรับของ</div>`}
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1 shrink-0">
                         ${r.verified
                             ? `<span class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-bold">✓</span>`
                             : `<button onclick="verifyRegistration('${r.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition-all">รับของ</button>`}
                         ${isAdmin ? `
+                        <button onclick="openEditRegModal('${r.id}')" title="แก้ไขข้อมูล" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all active:scale-95">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
                         <button onclick="deleteRegistration('${r.id}', '${safeName}')" title="ลบรายชื่อนี้" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white transition-all active:scale-95">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>` : ''}
@@ -895,19 +1204,22 @@
         }
 
         // ============================================================
-        // 10. ระบบสุ่มของขวัญ + โชว์รูป + โหมดโปรเจกเตอร์
+        // 11. ระบบสุ่มของขวัญ
         // ============================================================
         function toggleProjectorMode() {
             isProjectorMode = !isProjectorMode;
-            const stage = document.getElementById('drawStageBox');
-            const btnText = document.getElementById('projectorBtnText');
-            stage.classList.toggle('projector-active', isProjectorMode);
-            btnText.textContent = isProjectorMode ? 'ออกจากโหมดเต็มจอ' : 'โหมดโปรเจกเตอร์';
+            document.getElementById('drawStageBox').classList.toggle('projector-active', isProjectorMode);
+            document.getElementById('projectorBtnText').textContent = isProjectorMode ? 'ออกจากโหมดเต็มจอ' : 'โหมดโปรเจกเตอร์';
+        }
+
+        function getEligibleForDraw() {
+            const yearFilter = document.getElementById('drawYearFilter').value;
+            return registrations.filter(r => r.verified && !r.is_drawn && (yearFilter === 'all' || r.year === yearFilter));
         }
 
         let isDrawing = false;
         function updateDrawPool() {
-            const eligible = registrations.filter(r => r.verified && !r.is_drawn);
+            const eligible = getEligibleForDraw();
             document.getElementById('drawPoolCount').textContent = `พร้อมสุ่ม ${eligible.length} ชิ้น`;
             const history = registrations.filter(r => r.is_drawn);
             document.getElementById('drawHistoryList').innerHTML = history.length === 0
@@ -924,8 +1236,8 @@
 
         function startLuckyDraw() {
             if (isDrawing) return;
-            const eligible = registrations.filter(r => r.verified && !r.is_drawn);
-            if (eligible.length === 0) return showToast('ไม่มีของขวัญให้สุ่มเหลือแล้ว');
+            const eligible = getEligibleForDraw();
+            if (eligible.length === 0) return showToast('ไม่มีของขวัญให้สุ่มตามเงื่อนไขที่เลือก');
 
             isDrawing = true;
             const display = document.getElementById('drawNumberDisplay');
