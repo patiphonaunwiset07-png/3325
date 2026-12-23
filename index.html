@@ -34,12 +34,31 @@
         .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
         #qrcode img, #qrcode canvas { margin: 0 auto; border-radius: 12px; }
         #reader { border-radius: 16px; overflow: hidden; border: none !important; }
+        /* True Fullscreen Projector Mode */
+        body.is-projector {
+            background: #0f172a !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        body.is-projector #topBar,
+        body.is-projector #staffHeader,
+        body.is-projector #staffTabs,
+        body.is-projector #drawHistoryPanel {
+            display: none !important;
+        }
         .projector-active {
-            position: fixed !important; inset: 0 !important; z-index: 60 !important;
-            background: #0f172a !important; padding: 2rem !important;
-            display: flex !important; flex-direction: column !important;
-            justify-content: center !important; align-items: center !important;
-            border-radius: 0 !important; overflow-y: auto !important;
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 9999 !important;
+            background: #0f172a !important;
+            padding: 1.5rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            border-radius: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
         }
     </style>
 </head>
@@ -66,7 +85,7 @@
 
     <main class="w-full flex-1 flex flex-col relative">
         <!-- Toast Notification -->
-        <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all">
+        <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[10000] w-[92%] max-w-md bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all">
             <i id="toastIcon" data-lucide="info" class="w-5 h-5 text-brand-400 shrink-0"></i>
             <p id="toastMessage" class="text-sm font-medium"></p>
         </div>
@@ -217,7 +236,7 @@
         <section id="staffView" class="hidden w-full flex-1 animate-fade-in">
             <div class="w-full h-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden flex flex-col">
                 <!-- Staff Header -->
-                <div class="bg-slate-900 p-4 sm:p-6 text-white flex flex-wrap justify-between items-center gap-3">
+                <div id="staffHeader" class="bg-slate-900 p-4 sm:p-6 text-white flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
                             <i data-lucide="layout-dashboard" class="w-5 h-5 text-brand-400"></i>
@@ -237,7 +256,7 @@
                 </div>
 
                 <!-- Tabs -->
-                <div class="flex border-b border-slate-200 bg-slate-50 p-2 gap-2">
+                <div id="staffTabs" class="flex border-b border-slate-200 bg-slate-50 p-2 gap-2">
                     <button id="tabListBtn" onclick="switchStaffTab('list')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-800 shadow-sm flex items-center justify-center gap-2">
                         <i data-lucide="scan-line" class="w-4 h-4"></i> <span class="hidden sm:inline">สแกน &</span> รายชื่อ
                     </button>
@@ -310,7 +329,7 @@
                 <!-- TAB 2: LUCKY DRAW -->
                 <div id="staffTabDraw" class="hidden p-4 sm:p-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div id="drawStageBox" class="lg:col-span-7 text-center w-full transition-all">
-                        <div class="w-full max-w-2xl mx-auto">
+                        <div class="w-full max-w-3xl mx-auto">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                 <div class="flex items-center gap-2">
                                     <div class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-600 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
@@ -326,18 +345,18 @@
                                         <option value="อาจารย์ / ศิษย์เก่า">เฉพาะ อาจารย์/ศิษย์เก่า</option>
                                     </select>
                                 </div>
-                                <button onclick="toggleProjectorMode()" id="projectorBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-full text-xs font-semibold transition-all active:scale-95">
-                                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                                <button onclick="toggleProjectorMode()" id="projectorBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-full text-xs font-semibold transition-all active:scale-95 border border-slate-700">
+                                    <i id="projectorBtnIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
                                     <span id="projectorBtnText">โหมดโปรเจกเตอร์</span>
                                 </button>
                             </div>
 
-                            <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-2xl border border-slate-800 relative overflow-hidden mb-5">
+                            <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-800 relative overflow-hidden mb-5">
                                 <p class="text-sm sm:text-base text-slate-400 uppercase tracking-widest mb-2">ได้ของขวัญหมายเลข</p>
                                 <div id="drawNumberDisplay" class="text-7xl sm:text-8xl lg:text-9xl font-extrabold tracking-widest text-brand-400 my-2 font-mono">---</div>
 
                                 <div id="drawGiftPhotoBox" class="hidden mt-4 mb-3 flex justify-center">
-                                    <img id="drawGiftPhoto" src="" alt="รูปของขวัญ" class="w-44 h-44 sm:w-56 sm:h-56 object-cover rounded-2xl border-4 border-white/20 shadow-xl bg-white">
+                                    <img id="drawGiftPhoto" src="" alt="รูปของขวัญ" class="w-48 h-48 sm:w-64 sm:h-64 object-cover rounded-2xl border-4 border-white/20 shadow-xl bg-white">
                                 </div>
 
                                 <div id="drawWinnerInfo" class="mt-3 min-h-[56px]">
@@ -368,8 +387,8 @@
 
                 <!-- TAB 3: ADMIN STAFF MANAGEMENT -->
                 <div id="staffTabManage" class="hidden p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <!-- Add / Edit Staff Form -->
                     <div class="lg:col-span-5 space-y-4">
+                        <!-- Add / Edit Staff Form -->
                         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
                             <h3 id="staffFormTitle" class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
                                 <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i> เพิ่มสตาฟใหม่
@@ -404,6 +423,18 @@
                                     </button>
                                 </div>
                             </form>
+                        </div>
+
+                        <!-- Test Data Generator (Admin Only) -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+                            <h3 class="text-sm font-bold text-blue-800 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="flask-conical" class="w-4 h-4"></i> ข้อมูลทดลองสำหรับเทสระบบ
+                            </h3>
+                            <p class="text-xs text-blue-700/80 mb-3">สร้างรายชื่อจำลอง 100 คน (สุ่มชั้นปีและรูปของขวัญ) เพื่อทดสอบระบบสุ่มและค้นหา</p>
+                            <button id="seedMockBtn" onclick="seedMockData(100)" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                                <span>เพิ่มข้อมูลทดลอง 100 คน</span>
+                            </button>
                         </div>
 
                         <!-- Danger Zone -->
@@ -468,7 +499,6 @@
         const SUPABASE_URL = 'https://healsgieqpixvphmlnki.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_QG086XZ8XKpfCtdpmAPYoQ_JfFmdyjW';
 
-        // ข้อมูลสตาฟสำรอง (ใช้กรณีที่ยังไม่ได้สร้างตาราง gift_staff ใน Supabase)
         const DEFAULT_STAFF = [
             { id: 'local-1', name: 'สตาฟบาส', pin: '1111', role: 'admin' },
             { id: 'local-2', name: 'สตาฟคนที่ 2', pin: '2222', role: 'staff' },
@@ -535,6 +565,13 @@
                 currentTicketId = savedTicket;
                 document.getElementById('myTicketNavBtn').classList.remove('hidden');
                 document.getElementById('myTicketNavBtn').classList.add('flex');
+            }
+        });
+
+        // ตรวจจับเมื่อผู้ใช้กด ESC ออกจากโหมด Fullscreen ของเบราว์เซอร์
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && isProjectorMode) {
+                exitProjectorUI();
             }
         });
 
@@ -611,7 +648,7 @@
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
             document.getElementById('toastMessage').textContent = msg;
-            toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all ${type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'}`;
+            toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[10000] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all ${type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'}`;
             icon.setAttribute('data-lucide', type === 'success' ? 'check-circle' : 'alert-circle');
             lucide.createIcons();
             clearTimeout(toastTimeout);
@@ -824,7 +861,7 @@
         }
 
         // ============================================================
-        // 9. แท็บจัดการสตาฟ (เพิ่ม / แก้ไขชื่อ / เปลี่ยน PIN / ลบ)
+        // 9. แท็บจัดการสตาฟ & ข้อมูลทดลอง 100 คน (Admin Only)
         // ============================================================
         function renderStaffAccounts() {
             document.getElementById('staffCountBadge').textContent = `${staffList.length} คน`;
@@ -920,9 +957,7 @@
             }
 
             if (activeStaff.id === editId) {
-                activeStaff.name = name;
-                activeStaff.pin = pin;
-                activeStaff.role = role;
+                activeStaff.name = name; activeStaff.pin = pin; activeStaff.role = role;
                 document.getElementById('activeStaffName').textContent = name;
                 document.getElementById('topStaffBtnText').textContent = name;
             }
@@ -945,6 +980,61 @@
                 renderStaffAccounts();
             }
             showToast(`ลบสตาฟ "${name}" เรียบร้อย`, 'success');
+        }
+
+        async function seedMockData(count = 100) {
+            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
+            if (!confirm(`ต้องการสร้างข้อมูลทดลองจำนวน ${count} คน เพื่อเทสระบบใช่หรือไม่?`)) return;
+
+            const btn = document.getElementById('seedMockBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span>กำลังสร้างข้อมูล 100 คน...</span>';
+
+            const firstNames = ['ก้อง', 'พลอย', 'มิ้นท์', 'เจมส์', 'แบม', 'นนท์', 'มายด์', 'ภูมิ', 'ฟ้า', 'ออม', 'เบนซ์', 'นัท', 'ต้นกล้า', 'ขิง', 'แพร', 'เติ้ล', 'ซีน', 'พีท', 'บิว', 'ไอซ์'];
+            const years = ['ปี 1', 'ปี 2', 'ปี 3', 'ปี 4', 'อาจารย์ / ศิษย์เก่า'];
+            const colors = ['f43f5e', '3b82f6', '10b981', 'f59e0b', '8b5cf6', 'ec4899', '06b6d4'];
+            const baseIdx = registrations.length + 1;
+            const randTag = Math.floor(10 + Math.random() * 89);
+
+            const mockRows = [];
+            for (let i = 0; i < count; i++) {
+                const num = baseIdx + i;
+                const name = `${firstNames[i % firstNames.length]} (ทดสอบ ${num})`;
+                const year = years[Math.floor(Math.random() * years.length)];
+                const color = colors[i % colors.length];
+                const isVerified = i < Math.round(count * 0.8); // 80% สแกนรับของแล้ว พร้อมสุ่ม
+                mockRows.push({
+                    id: `TEST-${randTag}${String(num).padStart(3, '0')}`,
+                    name,
+                    year,
+                    photo: `https://placehold.co/400x400/${color}/ffffff?text=Gift+${num}`,
+                    time_str: `${String(13 + (i % 3)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')} น.`,
+                    verified: isVerified,
+                    lucky_number: isVerified ? String(num).padStart(3, '0') : null,
+                    verified_by: isVerified ? activeStaff.name : null,
+                    is_drawn: false
+                });
+            }
+
+            if (useSupabase) {
+                const { error } = await supabaseClient.from('gift_registrations').insert(mockRows);
+                if (error) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i data-lucide="users" class="w-4 h-4"></i><span>เพิ่มข้อมูลทดลอง 100 คน</span>';
+                    lucide.createIcons();
+                    return showToast('เพิ่มข้อมูลไม่สำเร็จ: ' + error.message);
+                }
+                await loadFromSupabase();
+            } else {
+                registrations = [...mockRows.reverse(), ...registrations];
+                saveToLocal();
+                renderStaffDashboard();
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="users" class="w-4 h-4"></i><span>เพิ่มข้อมูลทดลอง 100 คน</span>';
+            lucide.createIcons();
+            showToast(`เพิ่มข้อมูลทดลอง ${count} คน เรียบร้อย! ไปเทสระบบสุ่มได้เลย`, 'success');
         }
 
         async function clearAllRegistrations() {
@@ -1204,12 +1294,34 @@
         }
 
         // ============================================================
-        // 11. ระบบสุ่มของขวัญ
+        // 11. ระบบสุ่มของขวัญ & โหมดโปรเจกเตอร์เต็มจอจริง 100%
         // ============================================================
+        function exitProjectorUI() {
+            isProjectorMode = false;
+            document.body.classList.remove('is-projector');
+            document.getElementById('drawStageBox').classList.remove('projector-active');
+            document.getElementById('projectorBtnText').textContent = 'โหมดโปรเจกเตอร์';
+            document.getElementById('projectorBtnIcon').setAttribute('data-lucide', 'maximize-2');
+            lucide.createIcons();
+        }
+
         function toggleProjectorMode() {
-            isProjectorMode = !isProjectorMode;
-            document.getElementById('drawStageBox').classList.toggle('projector-active', isProjectorMode);
-            document.getElementById('projectorBtnText').textContent = isProjectorMode ? 'ออกจากโหมดเต็มจอ' : 'โหมดโปรเจกเตอร์';
+            if (!isProjectorMode) {
+                isProjectorMode = true;
+                document.body.classList.add('is-projector');
+                document.getElementById('drawStageBox').classList.add('projector-active');
+                document.getElementById('projectorBtnText').textContent = 'ออกจากโหมดเต็มจอ';
+                document.getElementById('projectorBtnIcon').setAttribute('data-lucide', 'minimize-2');
+                lucide.createIcons();
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
+            } else {
+                exitProjectorUI();
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
         }
 
         function getEligibleForDraw() {
