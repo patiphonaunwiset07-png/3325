@@ -30,96 +30,6 @@
             }
         }
 
-        // ============================================================
-        // 17. ระบบสุ่มแจกทุกคนพร้อมกัน (Auto-Match / Secret Santa)
-        // ============================================================
-        async function autoMatchAllGifts() {
-            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
-
-            const pool = registrations.filter(r => r.verified && !r.is_drawn);
-            if (pool.length < 2) return showToast('ต้องมีของขวัญที่ยืนยันแล้วและยังไม่ถูกสุ่มอย่างน้อย 2 ชิ้นครับ');
-
-            const ok = await showConfirmModal({
-                title: `สุ่มแจกทุกคนพร้อมกัน (${pool.length} คน)?`,
-                message: 'ระบบจะจับคู่ของขวัญแบบไม่ซ้ำกันและไม่มีใครได้ของตัวเอง จากนั้นยิงผลเข้ามือถือทุกคนพร้อมกันทันที!',
-                confirmText: 'เริ่มสุ่มแจกเลย!',
-                type: 'primary'
-            });
-            if (!ok) return;
-
-            // Derangement shuffle (guarantee no one gets their own gift)
-            let receivers = [...pool];
-            let valid = false;
-            for (let attempt = 0; attempt < 200; attempt++) {
-                for (let i = receivers.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
-                }
-                if (pool.every((gift, idx) => gift.id !== receivers[idx].id)) {
-                    valid = true;
-                    break;
-                }
-            }
-            if (!valid) return showToast('ไม่สามารถจัดคู่ไม่ให้ซ้ำเจ้าของได้ กรุณาลองกดใหม่อีกครั้ง');
-
-            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
-            const pairs = [];
-            const idsToUpdate = [];
-
-            pool.forEach((gift, idx) => {
-                const receiver = receivers[idx];
-                gift.is_drawn = true;
-                idsToUpdate.push(gift.id);
-                handoverMap[gift.id] = {
-                    receiver: receiver.name,
-                    receiverId: receiver.id,
-                    at: nowStr,
-                    by: activeStaff ? activeStaff.name : 'แอดมิน'
-                };
-                drawOrder = [gift.id, ...drawOrder.filter(id => id !== gift.id)];
-                pairs.push({
-                    giftId: gift.id,
-                    giftLuckyNumber: gift.lucky_number,
-                    giftOwner: gift.name,
-                    giftOwnerYear: gift.year,
-                    giftPhoto: gift.photo,
-                    receiverId: receiver.id,
-                    receiverName: receiver.name,
-                    at: nowStr
-                });
-            });
-
-            saveHandoverMap();
-            localStorage.setItem('gift_draw_order', JSON.stringify(drawOrder));
-
-            if (useSupabase) {
-                const { error } = await supabaseClient
-                    .from('gift_registrations')
-                    .update({ is_drawn: true })
-                    .in('id', idsToUpdate);
-                if (error) return showToast('อัปเดตฐานข้อมูลไม่สำเร็จ: ' + error.message);
-            } else {
-                saveToLocal();
-            }
-
-            // Broadcast all pairs to connected mobile devices
-            sendLiveBroadcast({ status: 'auto_match', pairs });
-
-            playWinFanfare();
-            fireConfetti();
-            document.getElementById('drawNumberDisplay').textContent = 'ALL!';
-            document.getElementById('drawGiftPhotoBox').classList.add('hidden');
-            document.getElementById('quickHandoverWrap').classList.add('hidden');
-            document.getElementById('drawWinnerInfo').innerHTML = `<div class="text-xl sm:text-2xl font-bold text-emerald-400">สุ่มแจกครบ ${pairs.length} คนเรียบร้อย!</div><div class="text-xs sm:text-sm text-slate-300 mt-1">ส่งผลเข้ามือถือทุกคนและบันทึกผู้รับอัตโนมัติแล้ว</div>`;
-            document.getElementById('mcAnnouncementText').innerHTML = `📣 ทุกคนเช็คผลบนมือถือได้เลย! ผู้จัดสามารถเปิดแท็บ <span class="text-amber-300">"สรุปยอด"</span> เพื่อประกาศเรียกทีละคู่ออกมามอบของขวัญให้กันได้เลยครับ`;
-            document.getElementById('mcAnnouncementBox').classList.remove('hidden');
-
-            updateDrawPool();
-            renderSummaryTab();
-            renderStaffDashboard();
-            showToast(`สุ่มแจกพร้อมกัน ${pairs.length} คู่ เรียบร้อยแล้ว!`, 'success');
-        }
-
     </script>
     <style>
         body { background: linear-gradient(135deg, #fff1f2 0%, #f8fafc 50%, #eff6ff 100%); min-height: 100vh; }
@@ -146,15 +56,39 @@
             inset: 0 !important;
             z-index: 9999 !important;
             background: #0f172a !important;
-            padding: 1.5rem !important;
+            padding: 1rem 1.5rem !important;
             display: flex !important;
             flex-direction: column !important;
-            justify-content: center !important;
+            justify-content: flex-start !important;
             align-items: center !important;
             border-radius: 0 !important;
             width: 100vw !important;
             height: 100vh !important;
             overflow-y: auto !important;
+        }
+        .projector-active > div {
+            margin: auto 0 !important;
+            width: 100% !important;
+            max-width: 54rem !important;
+        }
+        .projector-active #drawNumberDisplay {
+            font-size: clamp(3.5rem, 11vh, 6rem) !important;
+            margin: 0.25rem 0 !important;
+        }
+        .projector-active #drawGiftPhoto {
+            width: clamp(9rem, 24vh, 13.5rem) !important;
+            height: clamp(9rem, 24vh, 13.5rem) !important;
+        }
+        .projector-active #mcAnnouncementBox {
+            margin-top: 0.75rem !important;
+            padding: 0.75rem 1.25rem !important;
+        }
+        .projector-active #mcAnnouncementText {
+            font-size: clamp(1rem, 2.6vh, 1.4rem) !important;
+        }
+        .projector-active .bg-slate-900.text-white.rounded-3xl {
+            padding: 1.25rem 1.75rem !important;
+            margin-bottom: 0.75rem !important;
         }
         /* Print Styles for A4 QR Poster */
         @media print {
@@ -741,9 +675,14 @@
                                     <i data-lucide="alert-triangle" class="w-4 h-4"></i> โซนอันตราย (ล้างข้อมูล)
                                 </h3>
                                 <p class="text-xs text-rose-600/80 mb-3">ใช้สำหรับล้างข้อมูลทดสอบทั้งหมดก่อนเริ่มงานจริง</p>
-                                <button onclick="clearAllRegistrations()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-95">
-                                    ล้างรายชื่อผู้ลงทะเบียนทั้งหมด
-                                </button>
+                                <div class="space-y-2">
+                                    <button onclick="renumberAllVerified()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-95">
+                                        เรียงเลขสุ่มใหม่ตั้งแต่ 001 (ไม่เว้นช่องว่าง)
+                                    </button>
+                                    <button onclick="clearAllRegistrations()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-95">
+                                        ล้างรายชื่อผู้ลงทะเบียนทั้งหมด
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -925,6 +864,22 @@
                     <button type="button" onclick="closeEditRegModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl">ยกเลิก</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TICKET DELETED NOTIFICATION (สำหรับมือถือผู้ร่วมงาน) -->
+    <div id="ticketDeletedModal" class="hidden fixed inset-0 z-[10070] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center animate-pop-in border-2 border-rose-200">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">รายการของคุณถูกลบแล้ว</h3>
+            <p id="ticketDeletedMessage" class="text-sm text-slate-600 mb-6 leading-relaxed">
+                รายการลงทะเบียนของขวัญของคุณถูกลบโดยสตาฟ กรุณาลงทะเบียนใหม่อีกครั้ง
+            </p>
+            <button onclick="dismissDeletedModal()" class="w-full py-3.5 bg-gradient-to-r from-brand-600 to-rose-500 hover:from-brand-700 hover:to-rose-600 text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 transition-all active:scale-95">
+                ตกลง • กลับไปลงทะเบียนใหม่
+            </button>
         </div>
     </div>
 
@@ -1324,12 +1279,53 @@
                 .on('broadcast', { event: 'live_draw' }, ({ payload }) => {
                     handleIncomingLiveDraw(payload);
                 })
+                .on('broadcast', { event: 'deleted_ticket' }, ({ payload }) => {
+                    handleIncomingDeletedTicket(payload);
+                })
                 .subscribe();
         }
 
         function sendLiveBroadcast(payload) {
             if (!useSupabase || !realtimeChannel || !broadcastEnabled) return;
             realtimeChannel.send({ type: 'broadcast', event: 'live_draw', payload });
+        }
+
+        function sendDeletedBroadcast(payload) {
+            if (!useSupabase || !realtimeChannel) return;
+            realtimeChannel.send({ type: 'broadcast', event: 'deleted_ticket', payload });
+        }
+
+        function handleIncomingDeletedTicket(payload) {
+            if (activeStaff) return;
+            if (!currentTicketId) return;
+            const isAll = payload && payload.all === true;
+            const isMine = payload && payload.regId && payload.regId === currentTicketId;
+            if (!isAll && !isMine) return;
+
+            const msgEl = document.getElementById('ticketDeletedMessage');
+            if (isAll) {
+                msgEl.textContent = 'สตาฟได้ล้างรายชื่อผู้ลงทะเบียนทั้งหมดแล้ว (เพื่อเริ่มรอบใหม่) กรุณาลงทะเบียนใหม่อีกครั้ง';
+            } else {
+                const label = payload.name ? `"${payload.name}"` : `รหัส ${payload.regId}`;
+                msgEl.textContent = `รายการลงทะเบียนของขวัญของ ${label} ถูกลบโดยสตาฟ กรุณาติดต่อสตาฟหรือลงทะเบียนใหม่อีกครั้ง`;
+            }
+
+            // Clear saved ticket on this device
+            localStorage.removeItem('my_last_ticket_id');
+            currentTicketId = null;
+            const navBtn = document.getElementById('myTicketNavBtn');
+            navBtn.classList.add('hidden');
+            navBtn.classList.remove('flex');
+
+            document.getElementById('liveDrawOverlay').classList.add('hidden');
+            document.getElementById('ticketDeletedModal').classList.remove('hidden');
+            lucide.createIcons();
+            playBeep(false);
+        }
+
+        function dismissDeletedModal() {
+            document.getElementById('ticketDeletedModal').classList.add('hidden');
+            showView('formView');
         }
 
         function toggleBroadcast() {
@@ -1393,8 +1389,10 @@
                     badge.textContent = '🎁 ผลจับของขวัญของคุณมาแล้ว!';
                     label.textContent = 'คุณได้รับของขวัญหมายเลข';
                     numEl.textContent = myMatch.giftLuckyNumber || '---';
-                    if (myMatch.giftPhoto) {
-                        photoEl.src = myMatch.giftPhoto;
+                    const localGift = registrations.find(r => r.id === myMatch.giftId);
+                    const photoSrc = myMatch.giftPhoto || (localGift ? localGift.photo : '');
+                    if (photoSrc) {
+                        photoEl.src = photoSrc;
                         photoBox.classList.remove('hidden');
                     } else {
                         photoBox.classList.add('hidden');
@@ -1948,6 +1946,7 @@
             localStorage.removeItem('gift_draw_order');
             localStorage.removeItem('gift_special_history');
             localStorage.removeItem('gift_handover_map');
+            sendDeletedBroadcast({ all: true });
             showToast('ล้างรายชื่อทั้งหมดเรียบร้อยแล้ว', 'success');
         }
 
@@ -2001,37 +2000,79 @@
             input.value = '';
         }
 
+        function getNextAvailableLuckyNumber() {
+            const used = new Set(
+                registrations
+                    .filter(r => r.verified && r.lucky_number)
+                    .map(r => parseInt(r.lucky_number, 10))
+                    .filter(n => !isNaN(n) && n > 0)
+            );
+            let num = 1;
+            while (used.has(num)) num++;
+            return String(num).padStart(3, '0');
+        }
+
         async function verifyRegistration(regId) {
             const reg = registrations.find(r => r.id === regId);
             if (!reg) { playBeep(false); return showToast(`ไม่พบรหัส ${regId}`); }
             if (reg.verified) { playBeep(false); return showToast(`${reg.name} รับเลขไปแล้ว (#${reg.lucky_number})`); }
 
+            const nextLucky = getNextAvailableLuckyNumber();
+
             if (useSupabase) {
-                const { data, error } = await supabaseClient
+                const { error } = await supabaseClient
                     .from('gift_registrations')
-                    .update({ verified: true, verified_by: activeStaff.name })
-                    .eq('id', regId).select().single();
+                    .update({ verified: true, verified_by: activeStaff.name, lucky_number: nextLucky })
+                    .eq('id', regId);
                 if (error) { playBeep(false); return showToast('อัปเดตไม่สำเร็จ: ' + error.message); }
 
-                let finalLucky = data?.lucky_number;
-                if (!finalLucky) {
-                    const verifiedCount = registrations.filter(r => r.verified).length;
-                    finalLucky = String(verifiedCount + 1).padStart(3, '0');
-                    await supabaseClient.from('gift_registrations').update({ lucky_number: finalLucky }).eq('id', regId);
-                }
                 playBeep(true);
                 await loadFromSupabase();
-                showToast(`ยืนยัน ${reg.name} แล้ว! เขียนเลข #${finalLucky} แปะกล่องได้เลย`, 'success');
+                showToast(`ยืนยัน ${reg.name} แล้ว! เขียนเลข #${nextLucky} แปะกล่องได้เลย`, 'success');
             } else {
-                const verifiedCount = registrations.filter(r => r.verified).length;
                 reg.verified = true;
-                reg.lucky_number = String(verifiedCount + 1).padStart(3, '0');
+                reg.lucky_number = nextLucky;
                 reg.verified_by = activeStaff.name;
                 saveToLocal();
                 renderStaffDashboard();
                 playBeep(true);
                 showToast(`ยืนยัน ${reg.name} แล้ว! เขียนเลข #${reg.lucky_number} แปะกล่องได้เลย`, 'success');
             }
+        }
+
+        async function renumberAllVerified() {
+            if (!activeStaff || activeStaff.role !== 'admin') return showToast('เฉพาะแอดมินเท่านั้น');
+            const verifiedList = registrations
+                .filter(r => r.verified)
+                .sort((a, b) => (a.created_at || a.id).localeCompare(b.created_at || b.id));
+            if (verifiedList.length === 0) return showToast('ยังไม่มีรายการที่ยืนยันรับของแล้วครับ');
+
+            const ok = await showConfirmModal({
+                title: `เรียงเลขสุ่มใหม่ (${verifiedList.length} คน)?`,
+                message: 'ระบบจะรันเลข 001, 002, 003... ใหม่ตามลำดับโดยไม่เว้นช่องว่าง (ควรใช้ก่อนเขียนป้ายแปะกล่องจริงเท่านั้น)',
+                confirmText: 'เรียงเลขใหม่เลย',
+                type: 'warning'
+            });
+            if (!ok) return;
+
+            for (let i = 0; i < verifiedList.length; i++) {
+                const newNum = String(i + 1).padStart(3, '0');
+                verifiedList[i].lucky_number = newNum;
+                if (useSupabase) {
+                    await supabaseClient
+                        .from('gift_registrations')
+                        .update({ lucky_number: newNum })
+                        .eq('id', verifiedList[i].id);
+                }
+            }
+
+            if (useSupabase) {
+                await loadFromSupabase();
+            } else {
+                saveToLocal();
+                renderStaffDashboard();
+            }
+            showToast(`เรียงเลขสุ่ม 001–${String(verifiedList.length).padStart(3, '0')} เรียบร้อย!`, 'success');
         }
 
         function openEditRegModal(regId) {
@@ -2088,6 +2129,7 @@
             delete handoverMap[regId];
             saveHandoverMap();
             localStorage.setItem('gift_draw_order', JSON.stringify(drawOrder));
+            sendDeletedBroadcast({ all: false, regId, name });
             showToast(`ลบรายชื่อ "${name}" เรียบร้อยแล้ว`, 'success');
         }
 
@@ -2662,7 +2704,6 @@
                     giftLuckyNumber: gift.lucky_number,
                     giftOwner: gift.name,
                     giftOwnerYear: gift.year,
-                    giftPhoto: gift.photo,
                     receiverId: receiver.id,
                     receiverName: receiver.name,
                     at: nowStr
