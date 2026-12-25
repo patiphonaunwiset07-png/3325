@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data: blob:; connect-src 'self' https: wss:;">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Gift Exchange 2027 - ระบบลงทะเบียน & สุ่มของขวัญ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -51,6 +53,10 @@
         body.is-projector #drawHistoryPanel {
             display: none !important;
         }
+        body.is-projector .mc-admin-hint {
+            display: none !important;
+        }
+
         .projector-active {
             position: fixed !important;
             inset: 0 !important;
@@ -303,7 +309,7 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-6">กรุณากรอกรหัส PIN เพื่อเข้าใช้งาน</p>
 
                 <form onsubmit="handleStaffLogin(event)" class="space-y-4">
-                    <input type="password" id="staffPasswordInput" inputmode="numeric" required placeholder="••••"
+                    <input type="password" id="staffPasswordInput" inputmode="numeric" maxlength="10" required placeholder="••••••"
                         class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-center text-2xl tracking-[0.5em] font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
                     <button type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition-all active:scale-95">
                         เข้าสู่ระบบ
@@ -480,6 +486,17 @@
 
                             <!-- Main Display Stage -->
                             <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-800 relative overflow-hidden mb-5">
+                                <!-- Live Lobby Strip -->
+                                <div id="liveLobbyStrip" class="mb-4 p-2.5 rounded-2xl bg-white/5 border border-white/10 text-left">
+                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                        <span class="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                            ผู้เข้าร่วมในห้องตอนนี้ (<span id="lobbyCountNum">0</span> คน)
+                                        </span>
+                                        <span class="text-[10px] text-slate-400">อัปเดตสด</span>
+                                    </div>
+                                    <div id="lobbyAvatarsRow" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+                                </div>
                                 <p id="drawStageLabel" class="text-sm sm:text-base text-slate-400 uppercase tracking-widest mb-2">ได้ของขวัญหมายเลข</p>
                                 <div id="drawNumberDisplay" class="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-wider text-brand-400 my-2 font-mono break-words px-2">---</div>
 
@@ -494,7 +511,7 @@
                                 <!-- MC Announcement Banner (Big & Clear for Host) -->
                                 <div id="mcAnnouncementBox" class="hidden mt-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-rose-500/20 to-emerald-500/20 border-2 border-amber-400/50 text-center animate-pop-in">
                                     <div class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">📣 บทประกาศสำหรับพิธีกร</div>
-                                    <div id="mcAnnouncementText" class="text-lg sm:text-2xl font-extrabold text-white leading-snug"></div>
+                                    <div id="mcAnnouncementText" class="text-lg sm:text-2xl font-bold text-white leading-relaxed"></div>
                                 </div>
 
                                 <!-- Quick Handover Action Button after draw -->
@@ -646,7 +663,7 @@
                                     <div class="grid grid-cols-2 gap-3">
                                         <div>
                                             <label class="block text-xs font-medium text-slate-600 mb-1">รหัส PIN (ตัวเลข)</label>
-                                            <input type="text" id="staffPinInput" required inputmode="numeric" placeholder="เช่น 5555"
+                                            <input type="text" id="staffPinInput" required inputmode="numeric" minlength="6" placeholder="อย่างน้อย 6 หลัก เช่น 849201"
                                                 class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-mono font-bold focus:outline-none focus:border-brand-500">
                                         </div>
                                         <div>
@@ -726,8 +743,13 @@
             <img id="liveOverlayPhoto" src="" alt="ของขวัญ" class="w-48 h-48 sm:w-60 sm:h-60 object-cover rounded-3xl border-4 border-white/20 shadow-2xl mx-auto bg-white">
         </div>
         <div id="liveOverlayInfo" class="mt-2 min-h-[64px]"></div>
-        <div id="liveOverlayMineBanner" class="hidden mt-4 px-5 py-3 bg-emerald-500 text-white font-bold rounded-2xl shadow-lg animate-bounce text-sm sm:text-base">
-            🎉 ยินดีด้วย! นี่คือหมายเลขของขวัญของคุณ!
+        <div id="liveOverlayMineBanner" class="hidden mt-4 space-y-2">
+            <div class="px-5 py-3 bg-emerald-500 text-white font-bold rounded-2xl shadow-lg animate-bounce text-sm sm:text-base">
+                🎉 ยินดีด้วย! นี่คือหมายเลขของขวัญของคุณ!
+            </div>
+            <button onclick="fireConfetti(); playWinFanfare();" class="px-4 py-2 bg-white/15 hover:bg-white/25 rounded-full text-xs font-semibold text-white transition-all active:scale-95">
+                🎊 กดฉลองอีกครั้ง!
+            </button>
         </div>
     </div>
 
@@ -943,14 +965,23 @@
         // ============================================================
         // 1. ตั้งค่าฐานข้อมูล SUPABASE
         // ============================================================
+        
+        // Global Error Safety Net
+        window.addEventListener('error', (ev) => {
+            console.error('[GiftApp Error]', ev.error || ev.message);
+        });
+        window.addEventListener('unhandledrejection', (ev) => {
+            console.error('[GiftApp Promise Error]', ev.reason);
+        });
+
         const SUPABASE_URL = 'https://healsgieqpixvphmlnki.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_QG086XZ8XKpfCtdpmAPYoQ_JfFmdyjW';
 
         const DEFAULT_STAFF = [
-            { id: 'local-1', name: 'สตาฟบาส', pin: '1111', role: 'admin' },
-            { id: 'local-2', name: 'สตาฟคนที่ 2', pin: '2222', role: 'staff' },
-            { id: 'local-3', name: 'สตาฟคนที่ 3', pin: '3333', role: 'staff' },
-            { id: 'local-4', name: 'สตาฟคนที่ 4', pin: '4444', role: 'staff' }
+            { id: 'local-1', name: 'สตาฟบาส', pin_hash: 'f5bb261d9412a5ccd608fc6a4c4b8a8ff01ec6e8e90e73e09cfa15a7d22be8bf', role: 'admin' },
+            { id: 'local-2', name: 'สตาฟคนที่ 2', pin_hash: '2d5811b2c23d1e22cc2e83cef72e13513bfb32dc6021dc65ea1a687b9fb22e3e', role: 'staff' },
+            { id: 'local-3', name: 'สตาฟคนที่ 3', pin_hash: 'd8c27428e26fcd54a34f2f50b9acf2188499188a2c82496bdea3963e1cbba47e', role: 'staff' },
+            { id: 'local-4', name: 'สตาฟคนที่ 4', pin_hash: '671e0761a0616c84e0e18975bdaf95e538d9b4cf305dd43683cc574a7febb891', role: 'staff' }
         ];
 
         // ============================================================
@@ -982,8 +1013,33 @@
         let specialPrizes = JSON.parse(localStorage.getItem('gift_special_prizes') || '[]');
         let handoverMap = JSON.parse(localStorage.getItem('gift_handover_map') || '{}');
 
-        function saveHandoverMap() {
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+        }
+
+        
+        async function hashPin(pin) {
+            const data = new TextEncoder().encode(String(pin));
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function matchStaffPin(staff, rawPin, hashedPin) {
+            if (staff.pin_hash) return staff.pin_hash === hashedPin;
+            if (staff.pin !== undefined && staff.pin !== null && staff.pin !== '') {
+                return String(staff.pin) === String(rawPin);
+            }
+            return false;
+        }
+
+        function broadcastSyncState(type, data) {
+            if (!useSupabase || !realtimeChannel) return;
+            realtimeChannel.send({ type: 'broadcast', event: 'state_sync', payload: { type, data } });
+        }
+
+        function saveHandoverMap(shouldBroadcast = true) {
             localStorage.setItem('gift_handover_map', JSON.stringify(handoverMap));
+            if (shouldBroadcast) broadcastSyncState('handover', handoverMap);
         }
 
         // ============================================================
@@ -1039,7 +1095,7 @@
             const date = document.getElementById('posterDateInput').value.trim() || '-';
             const time = document.getElementById('posterTimeInput').value.trim() || '-';
             const room = document.getElementById('posterRoomInput').value.trim() || '-';
-            document.getElementById('posterFooterInfo').innerHTML = `📅 ${date} &nbsp;|&nbsp; ⏰ ${time} &nbsp;|&nbsp; 📍 ${room}`;
+            document.getElementById('posterFooterInfo').innerHTML = `📅 ${escapeHtml(date)} &nbsp;|&nbsp; ⏰ ${escapeHtml(time)} &nbsp;|&nbsp; 📍 ${escapeHtml(room)}`;
             localStorage.setItem('gift_poster_info', JSON.stringify({ date, time, room }));
         }
 
@@ -1252,7 +1308,7 @@
             if (savedStaff) {
                 try {
                     const parsed = JSON.parse(savedStaff);
-                    const validStaff = staffList.find(s => String(s.pin) === String(parsed.pin)) || parsed;
+                    const validStaff = staffList.find(s => s.id === parsed.id) || parsed;
                     if (validStaff) {
                         applyStaffLoginUI(validStaff, false);
                         const savedTab = localStorage.getItem('gift_active_staff_tab') || 'list';
@@ -1319,6 +1375,23 @@
                 })
                 .on('broadcast', { event: 'deleted_ticket' }, ({ payload }) => {
                     handleIncomingDeletedTicket(payload);
+                })
+                .on('broadcast', { event: 'state_sync' }, ({ payload }) => {
+                    if (!payload) return;
+                    if (payload.type === 'handover' && payload.data) {
+                        handoverMap = payload.data;
+                        localStorage.setItem('gift_handover_map', JSON.stringify(handoverMap));
+                        updateUIOnDataChange();
+                    } else if (payload.type === 'special_prizes' && Array.isArray(payload.data)) {
+                        specialPrizes = payload.data;
+                        localStorage.setItem('gift_special_prizes', JSON.stringify(specialPrizes));
+                        renderSpecialPrizeSelect();
+                        renderSpecialPrizeManageList();
+                    } else if (payload.type === 'special_history' && Array.isArray(payload.data)) {
+                        specialDrawHistory = payload.data;
+                        localStorage.setItem('gift_special_history', JSON.stringify(specialDrawHistory));
+                        updateDrawPool();
+                    }
                 })
                 .subscribe();
         }
@@ -1409,13 +1482,19 @@
                 badge.textContent = payload.mode === 'special' ? '🏆 ประกาศผลรางวัลพิเศษ!' : '🎉 ประกาศผลของขวัญ!';
                 label.textContent = payload.mode === 'special' ? 'ผู้โชคดีคือ' : 'ได้ของขวัญหมายเลข';
                 numEl.textContent = payload.display || '---';
-                if (payload.photo && payload.mode === 'gift') {
-                    photoEl.src = payload.photo;
-                    photoBox.classList.remove('hidden');
+                if (payload.mode === 'gift') {
+                    const localWinner = registrations.find(r => r.id === payload.winnerId);
+                    const winPhoto = payload.photo || (localWinner ? localWinner.photo : '');
+                    if (winPhoto) {
+                        photoEl.src = winPhoto;
+                        photoBox.classList.remove('hidden');
+                    } else {
+                        photoBox.classList.add('hidden');
+                    }
                 } else {
                     photoBox.classList.add('hidden');
                 }
-                infoEl.innerHTML = `<div class="text-2xl font-bold text-white">ของขวัญของ: ${payload.name || ''}</div><div class="text-sm text-emerald-400 mt-1">${payload.year || ''}</div>${payload.drawer ? `<div class="mt-2 inline-block px-4 py-1 bg-emerald-500/20 border border-emerald-400/40 rounded-full text-sm font-bold text-emerald-300">🎉 ผู้ได้รับของขวัญ: ${payload.drawer}</div>` : ''}`;
+                infoEl.innerHTML = `<div class="text-2xl font-bold text-white">ของขวัญของ: ${escapeHtml(payload.name || '')}</div><div class="text-sm text-emerald-400 mt-1">${escapeHtml(payload.year || '')}</div>${payload.drawer ? `<div class="mt-2 inline-block px-4 py-1 bg-emerald-500/20 border border-emerald-400/40 rounded-full text-sm font-bold text-emerald-300">🎉 ผู้ได้รับของขวัญ: ${escapeHtml(payload.drawer)}</div>` : ''}`;
 
                 const isMine = currentTicketId && payload.winnerId === currentTicketId;
                 mineBanner.classList.toggle('hidden', !isMine);
@@ -1435,7 +1514,7 @@
                     } else {
                         photoBox.classList.add('hidden');
                     }
-                    infoEl.innerHTML = `<div class="text-2xl font-bold text-white">จาก: ${myMatch.giftOwner}</div><div class="text-sm text-emerald-400 mt-1">${myMatch.giftOwnerYear || ''}</div>`;
+                    infoEl.innerHTML = `<div class="text-2xl font-bold text-white">จาก: ${escapeHtml(myMatch.giftOwner)}</div><div class="text-sm text-emerald-400 mt-1">${escapeHtml(myMatch.giftOwnerYear || '')}</div>`;
                     mineBanner.textContent = '🎉 ยินดีด้วย! เดินไปรับของขวัญหมายเลขนี้ได้เลย';
                     mineBanner.classList.remove('hidden');
                     handoverMap[myMatch.giftId] = {
@@ -1570,9 +1649,10 @@
             const name = document.getElementById('fullName').value.trim();
             const year = document.getElementById('yearLevel').value;
             const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+            const tsPart = Date.now().toString(36).slice(-4).toUpperCase();
+            const randPart = Math.random().toString(36).slice(2, 4).toUpperCase();
             const nextNum = String(registrations.length + 1).padStart(3, '0');
-            const randomSuffix = Math.floor(10 + Math.random() * 89);
-            const regId = useSupabase ? `REG-${nextNum}${randomSuffix}` : `REG-${nextNum}`;
+            const regId = useSupabase ? `REG-${tsPart}${randPart}` : `REG-${nextNum}-${randPart}`;
 
             const newReg = {
                 id: regId, name, year, photo: uploadedPhotoDataUrl,
@@ -1708,7 +1788,7 @@
 
         function applyStaffLoginUI(staffObj, showWelcome = true) {
             activeStaff = staffObj;
-            localStorage.setItem('gift_active_staff', JSON.stringify(activeStaff));
+            localStorage.setItem('gift_active_staff', JSON.stringify({ id: activeStaff.id, name: activeStaff.name, role: activeStaff.role }));
 
             const isAdmin = activeStaff.role === 'admin';
             document.getElementById('staffPasswordInput').value = '';
@@ -1729,19 +1809,34 @@
             renderStaffDashboard();
         }
 
+        let loginFailCount = 0;
+        let loginLockUntil = 0;
+
         async function handleStaffLogin(event) {
             event.preventDefault();
-            const pin = document.getElementById('staffPasswordInput').value.trim();
+            if (Date.now() < loginLockUntil) {
+                const remain = Math.ceil((loginLockUntil - Date.now()) / 1000);
+                return showToast(`ใส่รหัสผิดเกินกำหนด กรุณารอ ${remain} วินาที`);
+            }
 
+            const pin = document.getElementById('staffPasswordInput').value.trim();
             if (useSupabase && !usingDbStaff) await loadStaffFromSupabase();
 
-            const found = staffList.find(s => String(s.pin) === pin);
+            const hashed = await hashPin(pin);
+            const found = staffList.find(s => matchStaffPin(s, pin, hashed));
             if (found) {
+                loginFailCount = 0;
                 applyStaffLoginUI(found, true);
                 switchStaffTab('list');
                 showView('staffView');
             } else {
-                showToast('รหัส PIN ไม่ถูกต้อง');
+                loginFailCount++;
+                if (loginFailCount >= 5) {
+                    loginLockUntil = Date.now() + 30000;
+                    loginFailCount = 0;
+                    return showToast('ใส่รหัสผิด 5 ครั้ง ล็อกการล็อกอิน 30 วินาที');
+                }
+                showToast(`รหัส PIN ไม่ถูกต้อง (เหลือโอกาส ${5 - loginFailCount} ครั้ง)`);
             }
         }
 
@@ -1784,11 +1879,11 @@
                 <div class="p-3.5 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <span class="font-bold text-slate-800 text-sm truncate">${s.name}</span>
+                            <span class="font-bold text-slate-800 text-sm truncate">${escapeHtml(s.name)}</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isAdminRole ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600'}">${isAdminRole ? 'ADMIN' : 'STAFF'}</span>
                             ${isSelf ? '<span class="text-[10px] text-emerald-600 font-semibold">(คุณ)</span>' : ''}
                         </div>
-                        <div class="text-xs text-slate-500 mt-0.5 font-mono">PIN: <span class="font-bold text-slate-800">${s.pin}</span></div>
+                        <div class="text-xs text-slate-500 mt-0.5 font-mono">PIN: <span class="font-bold text-slate-800">${s.pin_hash ? '•••••• (เข้ารหัสแล้ว)' : s.pin}</span></div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="startEditStaff('${s.id}')" title="แก้ไข" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all active:scale-95">
@@ -1809,7 +1904,7 @@
             if (!s) return;
             document.getElementById('editStaffId').value = s.id;
             document.getElementById('staffNameInput').value = s.name;
-            document.getElementById('staffPinInput').value = s.pin;
+            document.getElementById('staffPinInput').value = s.pin || ''; document.getElementById('staffPinInput').placeholder = s.pin_hash ? 'เว้นว่างได้หากไม่เปลี่ยน PIN' : 'อย่างน้อย 6 หลัก';
             document.getElementById('staffRoleInput').value = s.role;
             document.getElementById('staffFormTitle').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-brand-600"></i> แก้ไขข้อมูลสตาฟ';
             document.getElementById('saveStaffBtn').textContent = 'บันทึกการแก้ไข';
@@ -1836,8 +1931,10 @@
             const role = document.getElementById('staffRoleInput').value;
 
             if (!name || !pin) return showToast('กรุณากรอกชื่อและรหัส PIN');
-            const dup = staffList.find(s => String(s.pin) === pin && s.id !== editId);
-            if (dup) return showToast(`รหัส PIN "${pin}" ถูกใช้โดย ${dup.name} แล้ว`);
+            if (!editId && pin.length < 6) return showToast('กรุณาตั้งรหัส PIN อย่างน้อย 6 หลัก');
+            const pinHash = pin ? await hashPin(pin) : null;
+            const dup = pin ? staffList.find(s => matchStaffPin(s, pin, pinHash) && s.id !== editId) : null;
+            if (dup) return showToast(`รหัส PIN นี้ถูกใช้โดย ${dup.name} แล้ว`);
 
             if (useSupabase && usingDbStaff) {
                 if (editId) {
@@ -1851,9 +1948,9 @@
             } else {
                 if (editId) {
                     const target = staffList.find(s => s.id === editId);
-                    if (target) { target.name = name; target.pin = pin; target.role = role; }
+                    if (target) { target.name = name; if (pinHash) { target.pin_hash = pinHash; delete target.pin; } target.role = role; }
                 } else {
-                    staffList.push({ id: 'local-' + Date.now(), name, pin, role });
+                    staffList.push({ id: 'local-' + Date.now(), name, pin_hash: pinHash, role });
                 }
                 saveStaffToLocal();
                 renderStaffAccounts();
@@ -1861,7 +1958,7 @@
 
             if (activeStaff.id === editId) {
                 activeStaff.name = name; activeStaff.pin = pin; activeStaff.role = role;
-                localStorage.setItem('gift_active_staff', JSON.stringify(activeStaff));
+                localStorage.setItem('gift_active_staff', JSON.stringify({ id: activeStaff.id, name: activeStaff.name, role: activeStaff.role }));
                 document.getElementById('activeStaffName').textContent = name;
                 document.getElementById('topStaffBtnText').textContent = name;
             }
@@ -1984,6 +2081,8 @@
             localStorage.removeItem('gift_draw_order');
             localStorage.removeItem('gift_special_history');
             localStorage.removeItem('gift_handover_map');
+            broadcastSyncState('handover', handoverMap);
+            broadcastSyncState('special_history', specialDrawHistory);
             sendDeletedBroadcast({ all: true });
             showToast('ล้างรายชื่อทั้งหมดเรียบร้อยแล้ว', 'success');
         }
@@ -2313,11 +2412,11 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${r.id}</span>
-                            <span class="text-sm font-semibold text-slate-800 truncate">${r.name}</span>
+                            <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(r.name)}</span>
                         </div>
-                        <div class="text-[11px] text-slate-500">${r.year} • ${r.time_str}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(r.year)} • ${escapeHtml(r.time_str)}</div>
                         ${r.verified
-                            ? `<div class="text-[11px] font-bold text-emerald-600">เลขสุ่ม #${r.lucky_number} ${ho ? `<span class="text-blue-600 font-semibold">• มอบให้: ${ho.receiver}</span>` : ''}</div>`
+                            ? `<div class="text-[11px] font-bold text-emerald-600">เลขสุ่ม #${r.lucky_number} ${ho ? `<span class="text-blue-600 font-semibold">• มอบให้: ${escapeHtml(ho.receiver)}</span>` : ''}</div>`
                             : `<div class="text-[11px] text-amber-600">รอสแกนรับของ</div>`}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
@@ -2382,9 +2481,9 @@
                     <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs flex items-center justify-between gap-2">
                         <div class="truncate">
                             <span class="font-bold text-brand-600">#${r.lucky_number}</span>
-                            <span class="text-slate-700">${r.name}</span>
+                            <span class="text-slate-700">${escapeHtml(r.name)}</span>
                             <span class="text-slate-400 mx-1">→</span>
-                            <span class="font-bold text-emerald-700">${ho.receiver}</span>
+                            <span class="font-bold text-emerald-700">${escapeHtml(ho.receiver)}</span>
                         </div>
                         <span class="text-[10px] text-slate-400 shrink-0">${ho.at}</span>
                     </div>`;
@@ -2397,6 +2496,7 @@
         // ============================================================
         function saveSpecialPrizes() {
             localStorage.setItem('gift_special_prizes', JSON.stringify(specialPrizes));
+            broadcastSyncState('special_prizes', specialPrizes);
         }
 
         function openAddPrizeModal() {
@@ -2440,7 +2540,7 @@
             const prev = selectedId || sel.value;
             sel.innerHTML = '<option value="">-- ไม่ระบุชื่อรางวัล --</option>' +
                 specialPrizes.map(p =>
-                    `<option value="${p.id}" ${p.remaining <= 0 ? 'disabled' : ''}>${p.name} (เหลือ ${p.remaining}/${p.total})</option>`
+                    `<option value="${p.id}" ${p.remaining <= 0 ? 'disabled' : ''}>${escapeHtml(p.name)} (เหลือ ${p.remaining}/${p.total})</option>`
                 ).join('');
             if (prev && specialPrizes.some(p => p.id === prev && p.remaining > 0)) {
                 sel.value = prev;
@@ -2456,7 +2556,7 @@
             }
             box.innerHTML = specialPrizes.map(p => `
                 <div class="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-xl text-xs">
-                    <span class="font-medium text-slate-700 truncate">${p.name} <span class="text-amber-600 font-bold">(${p.remaining}/${p.total})</span></span>
+                    <span class="font-medium text-slate-700 truncate">${escapeHtml(p.name)} <span class="text-amber-600 font-bold">(${p.remaining}/${p.total})</span></span>
                     <button type="button" onclick="deleteSpecialPrize('${p.id}')" class="text-rose-500 hover:text-rose-700 font-bold px-1.5">✕</button>
                 </div>`).join('');
         }
@@ -2477,6 +2577,7 @@
             document.getElementById('drawStageLabel').textContent = isGift ? 'ได้ของขวัญหมายเลข' : '🏆 ผู้โชคดีรางวัลพิเศษ';
             document.getElementById('startDrawBtnText').textContent = isGift ? 'สุ่มของขวัญ!' : 'สุ่มผู้โชคดีรางวัลพิเศษ!';
             document.getElementById('drawHistoryTitle').textContent = isGift ? 'ประวัติการจับของขวัญ' : 'ประวัติรางวัลพิเศษ';
+            document.getElementById('drawStageLabel').textContent = 'ได้ของขวัญหมายเลข';
             document.getElementById('drawNumberDisplay').textContent = '---';
             document.getElementById('drawGiftPhotoBox').classList.add('hidden');
             document.getElementById('quickHandoverWrap').classList.add('hidden');
@@ -2535,7 +2636,24 @@
         }
 
         let isDrawing = false;
+        function renderLiveLobby() {
+            const countEl = document.getElementById('lobbyCountNum');
+            const rowEl = document.getElementById('lobbyAvatarsRow');
+            if (!countEl || !rowEl) return;
+            countEl.textContent = registrations.length;
+            if (registrations.length === 0) {
+                rowEl.innerHTML = '<span class="text-[11px] text-slate-400">รอผู้เข้าร่วมสแกน QR เข้ามา...</span>';
+                return;
+            }
+            rowEl.innerHTML = registrations.slice(0, 30).map(r => `
+                <div class="shrink-0 flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full border border-white/10" title="${escapeHtml(r.name)} (${escapeHtml(r.year)})">
+                    <img src="${r.photo}" class="w-5 h-5 rounded-full object-cover bg-white">
+                    <span class="text-[11px] font-medium text-white max-w-[90px] truncate">${escapeHtml(r.name.split(' ')[0])}</span>
+                </div>`).join('') + (registrations.length > 30 ? `<span class="shrink-0 text-[11px] text-emerald-300 font-semibold px-2">+${registrations.length - 30} คน</span>` : '');
+        }
+
         function updateDrawPool() {
+            renderLiveLobby();
             const eligible = getEligibleForDraw();
             document.getElementById('drawPoolCount').textContent =
                 drawMode === 'gift' ? `พร้อมสุ่ม ${eligible.length} ชิ้น` : `พร้อมสุ่ม ${eligible.length} คน`;
@@ -2548,9 +2666,9 @@
                         <div class="flex items-center justify-between ${idx === 0 ? 'bg-amber-50 border-amber-200 ring-1 ring-amber-200' : 'bg-white border-slate-100'} px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm">
                             <div class="truncate">
                                 <span class="font-bold text-amber-600">🏆</span>
-                                <span class="font-semibold text-slate-800">${w.name}</span>
-                                <span class="text-slate-400">(${w.year})</span>
-                                ${w.prize ? `<span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold">${w.prize}</span>` : ''}
+                                <span class="font-semibold text-slate-800">${escapeHtml(w.name)}</span>
+                                <span class="text-slate-400">(${escapeHtml(w.year)})</span>
+                                ${w.prize ? `<span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold">${escapeHtml(w.prize)}</span>` : ''}
                             </div>
                             <span class="text-[10px] text-slate-400 shrink-0">${w.at}</span>
                         </div>`).join('');
@@ -2577,8 +2695,8 @@
                             <img src="${w.photo}" class="w-9 h-9 rounded-lg object-cover border shrink-0">
                             <div class="truncate">
                                 <span class="font-bold text-brand-600">#${w.lucky_number}</span>
-                                <span class="font-medium text-slate-800">${w.name}</span>
-                                ${ho ? `<div class="text-[10px] text-blue-600 font-semibold">ผู้รับ: ${ho.receiver}</div>` : '<div class="text-[10px] text-slate-400">ยังไม่ได้ระบุผู้รับ</div>'}
+                                <span class="font-medium text-slate-800">${escapeHtml(w.name)}</span>
+                                ${ho ? `<div class="text-[10px] text-blue-600 font-semibold">ผู้รับ: ${escapeHtml(ho.receiver)}</div>` : '<div class="text-[10px] text-slate-400">ยังไม่ได้ระบุผู้รับ</div>'}
                             </div>
                         </div>
                         <button onclick="openHandoverModal('${w.id}')" class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${ho ? 'bg-blue-100 text-blue-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
@@ -2652,6 +2770,7 @@
                         at: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.'
                     });
                     localStorage.setItem('gift_special_history', JSON.stringify(specialDrawHistory));
+                    broadcastSyncState('special_history', specialDrawHistory);
                     display.textContent = winnerShortName;
                     info.innerHTML = `<div class="text-2xl sm:text-3xl font-bold text-amber-300">${winner.name}</div>${prizeLabel ? `<div class="mt-1.5 inline-block px-3.5 py-1 bg-amber-500/20 border border-amber-400/40 rounded-full text-sm font-bold text-amber-200">🏆 รางวัล: ${prizeLabel}</div>` : ''}<div class="text-xs sm:text-sm text-emerald-400 mt-1">${winner.year} • ${winner.id}</div>`;
                     sendLiveBroadcast({
@@ -2689,7 +2808,7 @@
 
                 sendLiveBroadcast({
                     status: 'winner', mode: 'gift', display: winner.lucky_number,
-                    photo: winner.photo, name: winner.name, year: winner.year,
+                    name: winner.name, year: winner.year,
                     winnerId: winner.id, drawer: drawerName
                 });
 
@@ -2733,6 +2852,7 @@
                 if (!ok) return;
                 specialDrawHistory = [];
                 localStorage.removeItem('gift_special_history');
+                broadcastSyncState('special_history', specialDrawHistory);
                 document.getElementById('drawNumberDisplay').textContent = '---';
                 document.getElementById('drawWinnerInfo').innerHTML = '<p class="text-sm sm:text-base text-slate-400">กดปุ่มด้านล่างเพื่อเริ่มสุ่ม</p>';
                 updateDrawPool();
@@ -2762,6 +2882,7 @@
             drawOrder = [];
             lastWinnerId = null;
             localStorage.removeItem('gift_draw_order');
+            document.getElementById('drawStageLabel').textContent = 'ได้ของขวัญหมายเลข';
             document.getElementById('drawNumberDisplay').textContent = '---';
             document.getElementById('drawGiftPhotoBox').classList.add('hidden');
             document.getElementById('quickHandoverWrap').classList.add('hidden');
@@ -2847,11 +2968,12 @@
 
             playWinFanfare();
             fireConfetti();
-            document.getElementById('drawNumberDisplay').textContent = 'ALL!';
+            document.getElementById('drawStageLabel').textContent = 'สถานะการสุ่มของขวัญ';
+            document.getElementById('drawNumberDisplay').textContent = 'เสร็จสมบูรณ์';
             document.getElementById('drawGiftPhotoBox').classList.add('hidden');
             document.getElementById('quickHandoverWrap').classList.add('hidden');
-            document.getElementById('drawWinnerInfo').innerHTML = `<div class="text-xl sm:text-2xl font-bold text-emerald-400">สุ่มแจกครบ ${pairs.length} คนเรียบร้อย!</div><div class="text-xs sm:text-sm text-slate-300 mt-1">ส่งผลเข้ามือถือทุกคนและบันทึกผู้รับอัตโนมัติแล้ว</div>`;
-            document.getElementById('mcAnnouncementText').innerHTML = `📣 ทุกคนเช็คผลบนมือถือได้เลย! ผู้จัดสามารถเปิดแท็บ <span class="text-amber-300">"สรุปยอด"</span> เพื่อประกาศเรียกทีละคู่ออกมามอบของขวัญให้กันได้เลยครับ`;
+            document.getElementById('drawWinnerInfo').innerHTML = `<div class="text-xl sm:text-2xl font-bold text-emerald-400">จับคู่ของขวัญครบ ${pairs.length} คนเรียบร้อยแล้ว</div><div class="text-xs sm:text-sm text-slate-300 mt-1">ระบบส่งผลเข้ามือถือผู้เข้าร่วมทุกคนแล้ว</div>`;
+            document.getElementById('mcAnnouncementText').innerHTML = `กรุณาตรวจสอบหมายเลขของขวัญของคุณบนมือถือ<span class="mc-admin-hint block text-sm sm:text-base font-medium text-amber-200/90 mt-1.5">(ผู้ดูแลระบบสามารถดูรายชื่อจับคู่ทั้งหมดได้ที่แท็บ "สรุปยอด")</span>`;
             document.getElementById('mcAnnouncementBox').classList.remove('hidden');
 
             updateDrawPool();
